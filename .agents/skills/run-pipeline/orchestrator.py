@@ -79,6 +79,54 @@ def worktree_roots(project):
     return [Path(entry[9:]) for entry in listing.stdout.split("\0") if entry.startswith("worktree ")] or [project]
 
 
+ISSUE_GRAPH = """
+query($number: Int!, $endCursor: String) {
+  repository(owner: "sachkov-inside", name: "platform") {
+    issue(number: $number) {
+      labels(first: 100) { nodes { name } }
+      subIssues(first: 100, after: $endCursor) {
+        nodes { subIssues(first: 1) { totalCount } }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+"""
+
+
+def issue_number(reference):
+    if reference.lower().startswith("https://"):
+        reference = re.split(r"[?#]", reference, maxsplit=1)[0].rstrip("/")
+    match = re.fullmatch(
+        r"(?:#|https://github\.com/sachkov-inside/platform/issues/)?([1-9][0-9]*)", reference,
+        re.IGNORECASE,
+    )
+    if not match:
+        raise FactoryError("Use a Platform issue number, #number, or its GitHub issue URL")
+    return match[1]
+
+
+def is_spec(project, number):
+    result = subprocess.run(
+        ["gh", "api", "graphql", "--paginate", "--slurp", "-f", "query=" + ISSUE_GRAPH,
+         "-F", "number=" + number], cwd=project, text=True, capture_output=True,
+    )
+    if result.returncode:
+        raise FactoryError(f"Cannot read GitHub issue #{number}: {result.stderr.strip()}")
+    has_children = False
+    for page in json.loads(result.stdout):
+        issue = page["data"]["repository"]["issue"]
+        if issue is None:
+            raise FactoryError(f"#{number} is not a Platform issue")
+        if any(label["name"] == "wayfinder:map" for label in issue["labels"]["nodes"]):
+            raise FactoryError("Choose a ticket or specification from the Wayfinder map")
+        children = issue["subIssues"]["nodes"]
+        if any(child["subIssues"]["totalCount"] for child in children):
+            raise FactoryError("Choose one specification from this version")
+        has_children |= bool(children)
+    return has_children
+
+
 def records_root(project):
     common = git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")
     if common.returncode:
@@ -397,7 +445,7 @@ def status_line(ticket):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
     parser.add_argument("command", choices=("run", "status", "stop", "wait", "finish"))
-    parser.add_argument("ticket", nargs="?", help="GitHub issue number; omit for a status listing")
+    parser.add_argument("ticket", nargs="?", help="GitHub issue number or URL; omit for a status listing")
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--stage", help="run: start the named ticket from this stage, such as rework")
     parser.add_argument("--spec", action="store_true", help="run: the tracker reference is a spec with tickets")
@@ -411,8 +459,8 @@ def main(argv=None):
     try:
         project = args.project.resolve()
         pipeline, tasks = load_pipeline(project)
-        if args.ticket is not None and not re.fullmatch(r"[1-9][0-9]*", args.ticket):
-            raise FactoryError("Use the GitHub issue number, for example 123")
+        if args.ticket is not None:
+            args.ticket = issue_number(args.ticket)
         if args.command == "run" and args.ticket is None:
             raise FactoryError("Name the assigned GitHub issue")
         ticket = Ticket(project, args.ticket, args.spec) if args.ticket else None
@@ -445,6 +493,14 @@ def main(argv=None):
             report(ticket)
             print(status_line(ticket))
             return 0
+        if "spec" not in ticket.state():
+            held = ticket.lock()
+            if held is None:
+                raise FactoryError(f"{ticket.name} is already running")
+            with held:
+                if "spec" not in ticket.state():
+                    ticket.update(spec=args.spec or is_spec(project, ticket.ref))
+        ticket.spec = bool(ticket.state()["spec"])
         if args.detach:
             if ticket and ticket.running():
                 raise FactoryError(f"{ticket.name} is already running")

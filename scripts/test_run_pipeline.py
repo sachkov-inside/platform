@@ -37,7 +37,7 @@ test "${CI_RESULT:-SUCCESS}" = SUCCESS
 """)
         command("worker", """
 case "$FACTORY_TASK" in
-  implement) echo review > "$FACTORY_HANDOFF"; git commit --quiet --allow-empty -m ticket ;;
+  implement) echo "$1" > "$FACTORY_HANDOFF.prompt"; echo review > "$FACTORY_HANDOFF"; git commit --quiet --allow-empty -m ticket ;;
   verify) if [ "${DIRTY:-no}" = yes ]; then touch changed; fi; printf 'Verdict: %s\\nCommit: %s\\n' "${VERDICT:-PASS}" "$(git rev-parse HEAD)" > "$FACTORY_REPORT" ;;
   deliver) : ;;
   *) exit 1 ;;
@@ -49,7 +49,12 @@ import json, os, subprocess, sys
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 action = sys.argv[1:3]
-if action == ["pr", "view"]:
+if action == ["api", "graphql"]:
+    if os.environ.get("GITHUB_OFFLINE"):
+        sys.exit("offline")
+    children = [{"subIssues": {"totalCount": n}} for n in json.loads(os.getenv("CHILDREN", "[]"))]
+    result = [{"data":{"repository":{"issue":{"labels":{"nodes":[]},"subIssues":{"nodes":children}}}}}]
+elif action == ["pr", "view"]:
     result = dict(number=42, state="OPEN", isDraft=True, isCrossRepository=False, baseRefName="main",
                   headRefName=git("branch", "--show-current"), headRefOid=git("rev-parse", "HEAD"),
                   autoMergeRequest=None, labels=[{"name":"attention:none"}],
@@ -76,9 +81,26 @@ print(json.dumps(result))
         git("worktree", "add", "-b", "feat/17-example", str(self.work))
         self.state = self.repo / ".git/run-pipeline/17/state.json"
 
-    def run_ticket(self, *args, cwd=None):
-        return subprocess.run([sys.executable, str(SKILL / "orchestrator.py"), "run", "17", *args],
+    def run_ticket(self, *args, cwd=None, reference="17"):
+        return subprocess.run([sys.executable, str(SKILL / "orchestrator.py"), "run", reference, *args],
                               cwd=cwd or self.work, env=self.env, capture_output=True, text=True)
+
+    def test_issue_url_detects_spec_and_resumes_by_number_offline(self):
+        self.env["CHILDREN"] = "[0, 0]"
+        self.run_ticket(reference="https://github.com/sachkov-inside/platform/issues/17").check_returncode()
+        self.assertTrue(self.state.with_name("handoff.md.prompt").read_text().startswith("/implement-spec "))
+        self.env["GITHUB_OFFLINE"] = "1"
+        self.run_ticket(reference="#17").check_returncode()
+        self.assertEqual(json.loads(self.state.read_text())["stage"], "needs-owner")
+
+    def test_leaf_and_unsupported_references(self):
+        self.assertNotEqual(self.run_ticket(reference="https://github.com/other/repo/issues/17").returncode, 0)
+        self.env["CHILDREN"] = "[2]"
+        self.assertNotEqual(self.run_ticket().returncode, 0)
+        self.assertFalse(self.state.exists())
+        self.env["CHILDREN"] = "[]"
+        self.run_ticket().check_returncode()
+        self.assertTrue(self.state.with_name("handoff.md.prompt").read_text().startswith("/implement "))
 
     def test_green_ci_and_attention_none_wait_for_owner_even_on_resume(self):
         self.run_ticket("--spec").check_returncode()
