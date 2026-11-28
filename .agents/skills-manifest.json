@@ -4,153 +4,165 @@
   "skills": [
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "grill-with-docs",
       "destination": ".agents/skills/grill-with-docs"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "grilling",
       "destination": ".agents/skills/grilling"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "handoff",
       "destination": ".agents/skills/handoff"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "prototype",
       "destination": ".agents/skills/prototype"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "research",
       "destination": ".agents/skills/research"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "retro",
       "destination": ".agents/skills/retro"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "to-questionnaire",
       "destination": ".agents/skills/to-questionnaire"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "wayfinder",
       "destination": ".agents/skills/wayfinder"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "writing-for-agents",
       "destination": ".agents/skills/writing-for-agents"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "code-review",
       "destination": ".agents/skills/code-review"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "codebase-design",
       "destination": ".agents/skills/codebase-design"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "diagnosing-bugs",
       "destination": ".agents/skills/diagnosing-bugs"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "domain-modeling",
       "destination": ".agents/skills/domain-modeling"
     },
     {
       "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "implement",
       "destination": ".agents/skills/implement"
     },
     {
       "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "implement-spec",
       "destination": ".agents/skills/implement-spec"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "improve-codebase-architecture",
       "destination": ".agents/skills/improve-codebase-architecture"
     },
     {
       "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "pr",
       "destination": ".agents/skills/pr"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
-      "skill": "setup-matt-pocock-skills",
-      "destination": ".agents/skills/setup-matt-pocock-skills"
-    },
-    {
-      "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
-      "skill": "ship",
-      "destination": ".agents/skills/ship"
-    },
-    {
-      "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "tdd",
       "destination": ".agents/skills/tdd"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "to-spec",
       "destination": ".agents/skills/to-spec"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "to-tickets",
       "destination": ".agents/skills/to-tickets"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "triage",
       "destination": ".agents/skills/triage"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "wait-what",
       "destination": ".agents/skills/wait-what"
     },
     {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "wizard",
       "destination": ".agents/skills/wizard"
+    },
+    {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "create-verification-skill",
+      "destination": ".agents/skills/create-verification-skill"
+    },
+    {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "owner-gate",
+      "destination": ".agents/skills/owner-gate"
+    },
+    {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "setup-project",
+      "destination": ".agents/skills/setup-project"
+    },
+    {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "deliver",
+      "destination": ".agents/skills/deliver"
     }
   ],
   "clients": [

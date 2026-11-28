@@ -1,4 +1,5 @@
 // @ts-check
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +45,6 @@ function collectAgentDocumentation(repositoryRoot) {
     walk(root, (path, name) => {
       if (
         name === "AGENTS.md" ||
-        name === "CLAUDE.md" ||
         name === "CODING_STANDARDS.md" ||
         (path.startsWith(resolve(repositoryRoot, "docs/agents")) &&
           name.endsWith(".md"))
@@ -61,15 +61,15 @@ function collectAgentDocumentation(repositoryRoot) {
  * @param {string} root
  * @param {(path: string, name: string) => void} visit
  */
-function walk(root, visit) {
+function walk(root, visit, includeLinks = false) {
   if (!existsSync(root)) {
     return;
   }
 
   for (const entry of readdirSync(root, { withFileTypes: true })) {
     if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) {
-      walk(resolve(root, entry.name), visit);
-    } else if (entry.isFile()) {
+      walk(resolve(root, entry.name), visit, includeLinks);
+    } else if (entry.isFile() || (includeLinks && entry.isSymbolicLink())) {
       visit(resolve(root, entry.name), entry.name);
     }
   }
@@ -94,6 +94,11 @@ function requireText(failures, path, content, expected, explanation) {
   if (!content.includes(expected)) {
     failures.push(`${path}: ${explanation}`);
   }
+}
+
+/** @param {string} path */
+export function isRetiredInstructionPath(path) {
+  return /(?:^|[/\\])claude\.md$/iu.test(path);
 }
 
 /** @param {string} repositoryRoot */
@@ -121,8 +126,26 @@ export function checkHarnessConfiguration(
     );
   }
   const documents = collectAgentDocumentation(repositoryRoot);
-  if (existsSync(resolve(repositoryRoot, "CLAUDE.md")))
-    documents.push("CLAUDE.md");
+  const retiredPaths = new Set();
+  if (existsSync(resolve(repositoryRoot, ".git")) || process.env["GIT_DIR"]) {
+    const tracked = execFileSync(
+      "git",
+      ["ls-files", "-z", "--", ":(icase,glob)**/claude.md"],
+      { cwd: repositoryRoot, encoding: "utf8" },
+    );
+    for (const path of tracked.split("\0").filter(Boolean))
+      retiredPaths.add(path);
+  }
+  walk(
+    repositoryRoot,
+    (path, name) => {
+      if (isRetiredInstructionPath(name))
+        retiredPaths.add(relative(repositoryRoot, path));
+    },
+    true,
+  );
+  for (const path of [...retiredPaths].sort())
+    failures.push(`${path}: project instructions belong in AGENTS.md`);
   for (const path of documents) {
     // Historical and imported fixtures retain their original filenames and contents.
     if (
@@ -133,11 +156,6 @@ export function checkHarnessConfiguration(
         )
     )
       continue;
-    if (path.endsWith("CLAUDE.md")) {
-      failures.push(
-        `${path}: owner-maintained instructions belong in AGENTS.md`,
-      );
-    }
     if (
       path !== "AGENTS.md" &&
       path.endsWith("AGENTS.md") &&
@@ -152,14 +170,14 @@ export function checkHarnessConfiguration(
   return failures;
 }
 
-/** Skills of the implementation route; `sync-pipeline` installs them together. */
+/** Skills required by the project implementation and delivery route. */
 export const implementationRoute = [
   "implement",
   "implement-spec",
   "tdd",
   "code-review",
   "pr",
-  "ship",
+  "deliver",
 ];
 
 /** @param {string} repositoryRoot */
@@ -175,7 +193,12 @@ export function checkHarnessRouting(repositoryRoot = defaultRepositoryRoot) {
       );
     }
   }
-  for (const retired of ["orchestrate", "classify-change"]) {
+  for (const retired of [
+    "orchestrate",
+    "classify-change",
+    "ship",
+    "setup-matt-pocock-skills",
+  ]) {
     if (existsSync(resolve(repositoryRoot, ".agents/skills", retired))) {
       failures.push(
         `.agents/skills/${retired}: superseded skill remains active`,
@@ -183,7 +206,7 @@ export function checkHarnessRouting(repositoryRoot = defaultRepositoryRoot) {
     }
   }
   const files = ["AGENTS.md", ".agents/skills/PIPELINE.md"];
-  for (const skill of [...implementationRoute, "setup-matt-pocock-skills"]) {
+  for (const skill of [...implementationRoute, "setup-project"]) {
     walk(resolve(repositoryRoot, ".agents/skills", skill), (path, name) => {
       if (name.endsWith(".md")) files.push(relative(repositoryRoot, path));
     });

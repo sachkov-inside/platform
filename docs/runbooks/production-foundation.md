@@ -188,8 +188,7 @@ sudo bash infra/production/host/install-image-cleanup.sh
 sudo /usr/bin/python3 -B /usr/local/libexec/inside/inside-image-cleanup.py
 ```
 
-Установщик не запускает очистку и не включает timer. После обязательных проверок и review
-изменения по `ship` проверьте план, затем выполните первый запуск и включите timer:
+Установщик не запускает очистку и не включает timer. После проверок и ревью по [правилам сдачи](../agents/ship.md) проверьте план, затем выполните первый запуск и включите timer:
 
 ```bash
 sudo systemctl start inside-image-cleanup.service
