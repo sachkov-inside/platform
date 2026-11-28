@@ -10,6 +10,7 @@ The repository's common Git directory holds run-pipeline/<issue>/state.json,
 the attempt journal and session logs across task worktree cleanup.
 """
 import argparse
+from contextlib import ExitStack
 import fcntl
 import json
 import os
@@ -21,6 +22,10 @@ import subprocess
 import sys
 import time
 import tempfile
+import uuid
+
+from check_delivery import host, linked_pr
+
 try:
     import tomllib
 except ImportError:
@@ -109,7 +114,7 @@ def issue_number(reference):
 def is_spec(project, number):
     result = subprocess.run(
         ["gh", "api", "graphql", "--paginate", "--slurp", "-f", "query=" + ISSUE_GRAPH,
-         "-F", "number=" + number], cwd=project, text=True, capture_output=True,
+         "-F", "number=" + number], cwd=project, text=True, capture_output=True, timeout=25,
     )
     if result.returncode:
         raise FactoryError(f"Cannot read GitHub issue #{number}: {result.stderr.strip()}")
@@ -127,7 +132,7 @@ def is_spec(project, number):
                 listing = subprocess.run(
                     ["gh", "api", "--paginate", "--slurp",
                      f"repos/sachkov-inside/platform/issues/{number}/labels?per_page=100"],
-                    cwd=project, text=True, capture_output=True, check=True,
+                    cwd=project, text=True, capture_output=True, check=True, timeout=25,
                 )
                 names = [label["name"] for batch in json.loads(listing.stdout) for label in batch]
             else:
@@ -238,38 +243,61 @@ def place(pipeline, ticket):
     branch = git(work, "branch", "--show-current").stdout.strip()
     if not branch or branch == pipeline["base"] or branch != state.get("branch", branch):
         raise FactoryError("Restore the assigned task branch before continuing")
+    if not re.fullmatch(r"[^/]+/" + ticket.ref + r"-.+", branch):
+        raise FactoryError(f"Use the assigned <type>/{ticket.ref}-<slug> branch")
     if not state.get("worktree"):
-        ticket.update(worktree=str(work), branch=branch, spec=ticket.spec, ready=True)
+        ticket.update(worktree=str(work), branch=branch, ready=True)
     return work
 
 
-def start_run(argv, work, env, log, timeout):
-    """Start one run in its own process group and wait for it, so a stop ends everything it started."""
-    with log.open("w") as out, log.with_suffix(".stderr").open("w") as err:
-        # Some clients take their folder from PWD rather than from the process.
-        child = subprocess.Popen(argv, cwd=work, env=env | {"PWD": str(work)}, stdin=subprocess.DEVNULL, stdout=out,
-                                 stderr=err, start_new_session=True)
+def start_run(argv, work, env, log, timeout, locks, stop_request):
+    """The external supervisor retains both leases until the worker tree is gone."""
+    supervisor = Path(__file__).resolve().parents[3] / "scripts/owned-process.py"
+    read_fd, write_fd = os.pipe()
+    with os.fdopen(read_fd, "rb") as control, os.fdopen(write_fd, "wb") as owner, \
+            log.open("w") as out, log.with_suffix(".stderr").open("w") as err:
+        command = [sys.executable, str(supervisor), json.dumps(argv), str(os.getpid()), str(read_fd)]
+        child = subprocess.Popen(command, cwd=work, env=env | {"PWD": str(work)},
+                                 stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                 pass_fds=(control.fileno(), *locks), start_new_session=True)
+        deadline = time.monotonic() + timeout
         try:
-            return child.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            return 124
-        finally:
-            # The launcher may exit before its children. End the entire owned group.
-            for sign in (signal.SIGTERM, signal.SIGKILL):
+            while child.poll() is None:
+                if stop_request.exists():
+                    raise Stopped()
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    return 124
                 try:
-                    os.killpg(child.pid, sign)
-                except ProcessLookupError:
-                    break
+                    child.wait(timeout=min(0.2, remaining))
+                except subprocess.TimeoutExpired:
+                    continue
+            return child.returncode
+        finally:
+            owner.close()
             child.wait()
 
 
-def run_task(pipeline, tasks, ticket, timeout):
+def run_task(pipeline, tasks, ticket, timeout, locks, stop_request):
     """Run the task the ticket's stage calls for. Return the new stage, or None when no task applies."""
     task = next((item for item in tasks if item["when"] == ticket.stage()), None)
     if task is None:
+        if ticket.stage() not in (BLOCKED, DONE, "cancelled", "needs-owner"):
+            raise FactoryError(f"Unknown saved stage: {ticket.stage()}")
         return None
     work = place(pipeline, ticket)
-    branch = ticket.state().get("branch")
+    state = ticket.state()
+    branch = state["branch"]
+    if task["name"] in ("verify", "deliver") and not Path(state.get("implementation_report") or "").is_file():
+        # Old runs only had shared notes. Collect a fresh review before trusting that handoff.
+        ticket.set_stage("ready")
+        return "ready"
+    if task.get("reverify") and (
+        not Path(state.get("verification_report") or "").is_file()
+        or state.get("verified_head") != git(work, "rev-parse", "HEAD").stdout.strip()
+    ):
+        ticket.set_stage(task["reverify"])
+        return task["reverify"]
     ref = ticket.ref
     env = os.environ | {"FACTORY_TICKET": ref, "FACTORY_TICKET_NAME": ticket.name, "FACTORY_TASK": task["name"]}
     agent = chosen(pipeline, task, ticket, "agent") or "claude"
@@ -282,7 +310,11 @@ def run_task(pipeline, tasks, ticket, timeout):
         "Carry every unresolved limitation and approved scope change into the PR and owner summary."
     )
     env["FACTORY_HANDOFF"] = str(ticket.folder / "handoff.md")
-    env["FACTORY_VERIFIED_HEAD"] = ticket.state().get("verified_head") or ""
+    env["FACTORY_VERIFIED_HEAD"] = state.get("verified_head") or ""
+    env["FACTORY_VERIFICATION_REPORT"] = state.get("verification_report") or ""
+    env["FACTORY_IMPLEMENTATION_HEAD"] = state.get("implementation_head") or ""
+    env["FACTORY_PREVIOUS_RESULT"] = state.get("implementation_report") or ""
+    env["FACTORY_PR"] = str(state.get("pr", {}).get("number", ""))
     prompt += " Keep the assigned branch unchanged throughout this ticket."
     if task.get("verification"):
         ticket.update(verified_head=None, verification_report=None)
@@ -295,6 +327,7 @@ def run_task(pipeline, tasks, ticket, timeout):
     for _ in range(int(task.get("attempts", 1))):
         attempt = len(list(ticket.folder.glob(f"{task['name']}-*.jsonl"))) + 1  # counted across starts; each keeps its log
         attempt_dir = Path(tempfile.mkdtemp(prefix=f"{task['name']}-{attempt}-", dir=ticket.folder))
+        env["FACTORY_DELIVERY"] = str(attempt_dir / "delivery.json")
         env["FACTORY_BLOCKER"] = str(attempt_dir / "blocker.txt")
         env["FACTORY_REPORT"] = str(attempt_dir / "report.md")
         start_head = git(work, "rev-parse", "HEAD").stdout.strip()
@@ -304,7 +337,7 @@ def run_task(pipeline, tasks, ticket, timeout):
         started = time.monotonic()
         try:
             try:
-                code = start_run(argv, work, env, log, limit)
+                code = start_run(argv, work, env, log, limit, locks, stop_request)
             except Stopped:
                 ticket.journal(task=task["name"], attempt=attempt, stopped=True, session=session_id(log), log=log.name)
                 raise
@@ -323,7 +356,7 @@ def run_task(pipeline, tasks, ticket, timeout):
             else:
                 remaining = max(0, limit - (time.monotonic() - started))
                 check_log = attempt_dir / "check.out"
-                exit_code = start_run(["/bin/sh", "-c", task["check"]], work, env, check_log, remaining)
+                exit_code = start_run(["/bin/sh", "-c", task["check"]], work, env, check_log, remaining, locks, stop_request)
                 check = subprocess.CompletedProcess([], exit_code, check_log.read_text(errors="replace"),
                                                     check_log.with_suffix(".stderr").read_text(errors="replace"))
         finally:
@@ -347,10 +380,15 @@ def run_task(pipeline, tasks, ticket, timeout):
         if passed:
             if task.get("reverify"):
                 ticket.update(delivery_recheck=False)
+            changes = {}
             if task.get("verification"):
-                ticket.update(verified_head=start_head, verification_report=env["FACTORY_REPORT"])
-            ticket.update(blocked_at=None)
-            ticket.set_stage(task["then"])
+                changes.update(verified_head=start_head, verification_report=env["FACTORY_REPORT"])
+            elif task["name"] in ("implement", "rework"):
+                changes.update(implementation_report=env["FACTORY_REPORT"],
+                               implementation_head=git(work, "rev-parse", "HEAD").stdout.strip())
+            elif task["name"] == "deliver":
+                changes["pr"] = json.loads(Path(env["FACTORY_DELIVERY"]).read_text())
+            ticket.update(stage=task["then"], blocked_at=None, note=None, **changes)
             return task["then"]
         if check.returncode == 3:  # the check says a retry cannot help
             break
@@ -364,28 +402,64 @@ def session_id(log):
     return found[1] if found else None
 
 
-def lead(pipeline, tasks, ticket, timeout, prepare_stage=None):
-    """Advance one ticket until it reaches a stage no task starts from. Return whether it moved."""
+def lead(pipeline, tasks, ticket, args):
     held = ticket.lock()
     if held is None:
         raise FactoryError(f"{ticket.name} is already running")
-    moved = False
-    try:
-        ticket.update(pid=os.getpid())
-        if prepare_stage:
-            prepare_stage()
-        while True:
-            result = run_task(pipeline, tasks, ticket, timeout)
-            if result is None:
-                return moved
-            print(f"{ticket.ref}: {result}", flush=True)
-            moved = True
-    finally:
-        ticket.update(pid=None)
-        held.close()
+    with ExitStack() as stack:
+        stack.enter_context(held)
+        run_id = uuid.uuid4().hex
+        stop_request = ticket.folder / ("stop-" + run_id)
+        ticket.update(run_id=run_id, pid=os.getpid(), running=None)
+        try:
+            current = ticket.stage()
+            if args.stage and not (args.stage == "rework" and current == "needs-owner"):
+                raise FactoryError("Rework starts from a draft waiting for the owner")
+            if current in (DONE, "cancelled", "needs-owner") and not args.stage:
+                return 0
+            work = place(pipeline, ticket)
+            gitdir = Path(git(work, "rev-parse", "--absolute-git-dir").stdout.strip())
+            lease = stack.enter_context((gitdir / "run-pipeline.lock").open("a"))
+            try:
+                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise FactoryError("Another pipeline owns this worktree") from None
+            if "spec" not in ticket.state():
+                detected = is_spec(work, ticket.ref)
+                if args.spec and not detected:
+                    raise FactoryError("--spec requires a specification with child tickets")
+                ticket.update(spec=detected)
+            ticket.spec = ticket.state()["spec"]
+            said = ticket.state().get("choices", {})
+            for key in CHOICES:
+                for word in getattr(args, key):
+                    name, _, value = word.rpartition("=")
+                    if name and name not in {item["name"] for item in tasks}:
+                        raise FactoryError(f"No task named {name} in the pipeline")
+                    said.setdefault(key, {})[name or "*"] = value
+            ticket.update(choices=said)
+            if args.stage:
+                ticket.set_stage(args.stage)
+            elif current == BLOCKED:
+                ticket.set_stage(ticket.state()["blocked_at"])
+            elif current is None:
+                ticket.set_stage("ready")
+            while not stop_request.exists():
+                result = run_task(pipeline, tasks, ticket, args.timeout,
+                                  (held.fileno(), lease.fileno()), stop_request)
+                if result is None:
+                    return 2 if ticket.stage() == BLOCKED else 0
+                print(f"{ticket.ref}: {result}", flush=True)
+            raise Stopped()
+        except (FactoryError, OSError, ValueError, subprocess.SubprocessError) as error:
+            ticket.update(note=str(error))
+            raise
+        finally:
+            ticket.update(pid=None, running=None, run_id=None)
+            stop_request.unlink(missing_ok=True)
 
 
-def finish(ticket, deferred=None):
+def finish(ticket, deferred=None, cancel=False):
     """The ticket's work is merged or dropped and cleared: stop leading it."""
     held = ticket.lock()
     if held is None:
@@ -395,12 +469,28 @@ def finish(ticket, deferred=None):
         if not state:
             raise FactoryError(f"No recorded run for {ticket.ref}")
         work, branch = state.get("worktree"), state.get("branch")
+        final_stage = "cancelled" if cancel else DONE
+        if state.get("outcome") and state["outcome"] != final_stage:
+            raise FactoryError("This run already has a different confirmed outcome")
+        if state.get("outcome") != final_stage:
+            if cancel:
+                issue = host("issue view", ticket.ref, "--json", "state,stateReason", cwd=ticket.project)
+                if (issue["state"], issue["stateReason"]) != ("CLOSED", "NOT_PLANNED"):
+                    raise FactoryError("Cancellation requires a GitHub issue closed as not planned")
+                if branch and host("pr list", "--head", branch, "--state", "open", "--json", "number",
+                                   cwd=ticket.project):
+                    raise FactoryError("Close the task PR before finishing cancellation")
+            else:
+                if state.get("stage") not in ("needs-owner", DONE):
+                    raise FactoryError("Only a verified delivery can finish as merged")
+                pr = linked_pr(state.get("pr", {}).get("number") or branch, ticket.ref, branch, ticket.project)
+                if pr["state"] != "MERGED" or pr["headRefOid"] != state.get("verified_head"):
+                    raise FactoryError("The verified PR head has not been merged")
         remains = (work and Path(work).exists()) or (
             branch and git(ticket.project, "show-ref", "--verify", "--quiet", "refs/heads/" + branch).returncode == 0)
         reason = (deferred or state.get("cleanup_pending") or "worktree or local branch remains") if remains else deferred
-        ticket.update(worktree=work if reason else None, branch=branch if reason else None,
-                      cleanup_pending=reason, blocked_at=None)
-        ticket.set_stage(DONE)
+        ticket.update(stage=final_stage, outcome=final_stage, worktree=work if reason else None,
+                      branch=branch if reason else None, cleanup_pending=reason, blocked_at=None, note=None)
     finally:
         held.close()
 
@@ -435,7 +525,8 @@ def report(ticket):
 
 def status_line(ticket):
     state = ticket.state()
-    running = state.get("running") if ticket.running() else None
+    active = ticket.running()
+    running = state.get("running") if active else None
     journal = ticket.folder / "runs.jsonl"
     last = json.loads(journal.read_text().splitlines()[-1]) if journal.is_file() and journal.read_text().strip() else {}
     parts = [ticket.name, ticket.stage() or "-"]
@@ -447,13 +538,17 @@ def status_line(ticket):
         if current:
             parts.append(f"session {current}")
     else:
-        parts.append("not running")
+        parts.append("running" if active else "not running")
     if last and not running:
         parts.append(f"last: {event(last)}")
         if last.get("session"):
             parts.append(f"session {last['session']}")
     if state.get("worktree"):
         parts.append(f"in {state['worktree']} on {state.get('branch')}")
+    if state.get("note"):
+        parts.append(state["note"])
+    if state.get("pr"):
+        parts.append(state["pr"]["url"])
     if state.get("cleanup_pending"):
         parts.append(f"cleanup pending: {state['cleanup_pending']}")
     parts.append(f"records: {ticket.folder}")
@@ -465,7 +560,7 @@ def main(argv=None):
     parser.add_argument("command", choices=("run", "status", "stop", "wait", "finish"))
     parser.add_argument("ticket", nargs="?", help="GitHub issue number or URL; omit for a status listing")
     parser.add_argument("--project", type=Path, default=Path.cwd())
-    parser.add_argument("--stage", help="run: start the named ticket from this stage, such as rework")
+    parser.add_argument("--stage", choices=("rework",), help="run: start the named ticket from this stage, such as rework")
     parser.add_argument("--spec", action="store_true", help="run: the tracker reference is a spec with tickets")
     for key in CHOICES:
         parser.add_argument(f"--{key}", action="append", default=[], metavar="[TASK=]VALUE",
@@ -473,6 +568,7 @@ def main(argv=None):
     parser.add_argument("--detach", action="store_true", help="run: return at once and leave the run in the background")
     parser.add_argument("--timeout", type=int, default=5400, help="seconds for one run")
     parser.add_argument("--defer-cleanup", metavar="REASON", help="finish: why cleanup must wait")
+    parser.add_argument("--cancel", action="store_true", help="finish an explicitly cancelled issue")
     args = parser.parse_args(argv)
     try:
         project = args.project.resolve()
@@ -492,17 +588,22 @@ def main(argv=None):
             if not ticket.running():
                 print(f"{ticket.name} is not running")
                 return 0
-            pid = ticket.state().get("pid")
-            if pid:  # the lock is held, so this pid is the run
-                os.kill(pid, signal.SIGTERM)
+            run_id = ticket.state().get("run_id")
+            if not run_id:
+                raise FactoryError("Run ownership is changing; check status and retry stop")
+            (ticket.folder / ("stop-" + run_id)).touch()
             for _ in range(150):
                 if not ticket.running():
                     break
+                if ticket.state().get("run_id") not in (run_id, None):
+                    break
                 time.sleep(0.2)
+            else:
+                raise FactoryError("Stop requested; the run has not confirmed exit")
             print(f"Stopped {ticket.name}; run it again to continue from {ticket.stage()}")
             return 0
         if args.command == "finish":
-            finish(ticket, args.defer_cleanup)
+            finish(ticket, args.defer_cleanup, args.cancel)
             print(status_line(ticket))
             return 0
         if args.command == "wait":
@@ -510,18 +611,7 @@ def main(argv=None):
                 time.sleep(2)
             report(ticket)
             print(status_line(ticket))
-            return 0
-        if "spec" not in ticket.state():
-            held = ticket.lock()
-            if held is None:
-                raise FactoryError(f"{ticket.name} is already running")
-            with held:
-                if "spec" not in ticket.state():
-                    detected = is_spec(project, ticket.ref)
-                    if args.spec and not detected:
-                        raise FactoryError("--spec requires a specification with child tickets")
-                    ticket.update(spec=detected)
-        ticket.spec = bool(ticket.state()["spec"])
+            return 2 if ticket.stage() == BLOCKED else 0
         if args.detach:
             if ticket and ticket.running():
                 raise FactoryError(f"{ticket.name} is already running")
@@ -531,7 +621,7 @@ def main(argv=None):
             with (folder / "run.log").open("a") as out:
                 child = subprocess.Popen(again, cwd=Path.cwd(), stdin=subprocess.DEVNULL, stdout=out, stderr=out,
                                          start_new_session=True)
-            while ticket and child.poll() is None and not ticket.running():
+            while child.poll() is None and ticket.state().get("pid") != child.pid:
                 time.sleep(0.05)  # return once the run holds the ticket, so a wait that follows sees it
             if child.poll() not in (None, 0):
                 raise FactoryError(f"The run did not start; see {folder / 'run.log'}")
@@ -542,29 +632,11 @@ def main(argv=None):
             raise Stopped()
         for sign in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             signal.signal(sign, stop)
-        if ticket:
-            def first_stage():
-                said = ticket.state().get("choices", {})
-                for key in CHOICES:
-                    for word in getattr(args, key):
-                        name, _, value = word.rpartition("=")
-                        if name and name not in {item["name"] for item in tasks}:
-                            raise FactoryError(f"No task named {name} in the pipeline")
-                        said.setdefault(key, {})[name or "*"] = value
-                ticket.update(choices=said)
-                current = ticket.stage()
-                if args.stage:
-                    ticket.set_stage(args.stage)
-                elif current == BLOCKED and ticket.state().get("blocked_at"):
-                    ticket.set_stage(ticket.state()["blocked_at"])  # the owner dealt with the block; take the task again
-                elif current is None and tasks:
-                    ticket.set_stage(tasks[0]["when"])
-            lead(pipeline, tasks, ticket, args.timeout, first_stage)
-            return 0
+        return lead(pipeline, tasks, ticket, args)
     except Stopped:
         print("factory: stopped", file=sys.stderr)
         return 130
-    except FactoryError as error:
+    except (FactoryError, ValueError, OSError, subprocess.SubprocessError) as error:
         print(f"factory: {error}", file=sys.stderr)
         return 1
 

@@ -114,7 +114,8 @@ def main():
         launching_parent = int(sys.argv[2]) if len(sys.argv) > 2 else 1
         if launching_parent > 1 and launching_parent not in parents:
             parents.append(launching_parent)
-        events = ExitEvents(3, parents)
+        control_fd = int(sys.argv[3]) if len(sys.argv) > 3 else 3
+        events = ExitEvents(control_fd, parents)
         if events.wait(0):
             return 143
         adopt_orphans()
@@ -135,7 +136,7 @@ def main():
                 if events.dead & events.parents:
                     return 143
                 # EOF also detects normal exit and SIGKILL of the Node owner.
-                request = os.read(3, 4096)
+                request = os.read(control_fd, 4096)
                 if request:
                     grace = max(0, float(request.decode().strip()) / 1000)
                 return 143
