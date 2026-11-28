@@ -21,6 +21,7 @@ import {
   checkStandardsReviewRouting,
   collectReferenceDocuments,
   extractLocalMarkdownTargets,
+  isRetiredInstructionPath,
 } from "./check-agent-documentation.mjs";
 import { checkMaterialsDocumentation } from "./check-materials-documentation.mjs";
 import {
@@ -494,7 +495,22 @@ describe("harness routing contract", () => {
 });
 
 describe("AGENTS-owned harness configuration", () => {
-  it("rejects ambiguous session modes, a retired WORKFLOW.md and legacy instruction files", () => {
+  it("recognizes retired instruction filenames at any depth regardless of case", () => {
+    for (const path of [
+      "CLAUDE.md",
+      ".claude/claude.md",
+      "apps/test/fixtures/Claude.MD",
+      "docs/history/claude.md",
+    ])
+      assert.equal(isRetiredInstructionPath(path), true);
+    for (const path of [
+      "AGENTS.md",
+      "docs/about-claude.md",
+      ".claude/rules/platform.md",
+    ])
+      assert.equal(isRetiredInstructionPath(path), false);
+  });
+  it("rejects ambiguous session modes and a retired WORKFLOW.md", () => {
     const root = mkdtempSync(join(tmpdir(), "harness-config-"));
     try {
       writeFileSync(
@@ -528,32 +544,6 @@ describe("AGENTS-owned harness configuration", () => {
         "apps/web/AGENTS.md: the root AGENTS.md owns the session mode",
       ]);
       rmSync(join(root, "apps/web/AGENTS.md"));
-
-      writeFileSync(join(root, "CLAUDE.md"), "@AGENTS.md\n");
-      assert.ok(
-        checkHarnessConfiguration(root).some((failure) =>
-          failure.includes("CLAUDE.md"),
-        ),
-      );
-      rmSync(join(root, "CLAUDE.md"));
-      writeFileSync(join(root, "apps/web/CLAUDE.md"), "@AGENTS.md\n");
-      assert.ok(
-        checkHarnessConfiguration(root).some((failure) =>
-          failure.includes("apps/web/CLAUDE.md"),
-        ),
-      );
-      rmSync(join(root, "apps/web/CLAUDE.md"));
-      mkdirSync(join(root, "apps/web/test/fixtures"), { recursive: true });
-      writeFileSync(
-        join(root, "apps/web/test/fixtures/CLAUDE.md"),
-        "Imported fixture\n",
-      );
-      mkdirSync(join(root, "docs/history"), { recursive: true });
-      writeFileSync(
-        join(root, "docs/history/CLAUDE.md"),
-        "Historical instructions\n",
-      );
-      assert.deepEqual(checkHarnessConfiguration(root), []);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

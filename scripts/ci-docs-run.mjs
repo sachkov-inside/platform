@@ -22,7 +22,7 @@ import { readPackageScripts } from "./package-scripts.mjs";
 
 const contractFiles = {
   "scripts/check-agent-documentation.mjs":
-    "b4345fd2c97be854ca9030161c028bfd02a1ec9f",
+    "e1556cc8a70e14ad5178a0699d7d370813884829",
   "scripts/check-materials-documentation.mjs":
     "2db86a99f3288b1b39ffedce5ea54200bc332a03",
   "scripts/check-new-em-dashes.mjs": "37b961f7c8dbdb31a3deeec950326291a5b26fd6",

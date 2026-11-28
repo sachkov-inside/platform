@@ -14,6 +14,7 @@ never a dependency.
 
 Questions and discussion get answers; files change only on an explicit request. Readiness labels,
 status requests and resumed chats are context, not an assignment.
+Keep project instructions in `AGENTS.md` throughout this repository, including when running shared setup skills.
 Use the [Agent Kit project settings](docs/agents/project-settings.md) for assigned work.
 Platform contracts take precedence over defaults in the shared skills, including on direct invocation.
 A ticket uses the implementation procedure; a whole specification uses `implement-spec`.

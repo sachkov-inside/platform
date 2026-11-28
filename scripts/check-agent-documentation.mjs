@@ -44,7 +44,6 @@ function collectAgentDocumentation(repositoryRoot) {
     walk(root, (path, name) => {
       if (
         name === "AGENTS.md" ||
-        name === "CLAUDE.md" ||
         name === "CODING_STANDARDS.md" ||
         (path.startsWith(resolve(repositoryRoot, "docs/agents")) &&
           name.endsWith(".md"))
@@ -61,15 +60,15 @@ function collectAgentDocumentation(repositoryRoot) {
  * @param {string} root
  * @param {(path: string, name: string) => void} visit
  */
-function walk(root, visit) {
+function walk(root, visit, includeLinks = false) {
   if (!existsSync(root)) {
     return;
   }
 
   for (const entry of readdirSync(root, { withFileTypes: true })) {
     if (entry.isDirectory() && !ignoredDirectories.has(entry.name)) {
-      walk(resolve(root, entry.name), visit);
-    } else if (entry.isFile()) {
+      walk(resolve(root, entry.name), visit, includeLinks);
+    } else if (entry.isFile() || (includeLinks && entry.isSymbolicLink())) {
       visit(resolve(root, entry.name), entry.name);
     }
   }
@@ -94,6 +93,11 @@ function requireText(failures, path, content, expected, explanation) {
   if (!content.includes(expected)) {
     failures.push(`${path}: ${explanation}`);
   }
+}
+
+/** @param {string} path */
+export function isRetiredInstructionPath(path) {
+  return /(?:^|[/\\])claude\.md$/iu.test(path);
 }
 
 /** @param {string} repositoryRoot */
@@ -121,8 +125,16 @@ export function checkHarnessConfiguration(
     );
   }
   const documents = collectAgentDocumentation(repositoryRoot);
-  if (existsSync(resolve(repositoryRoot, "CLAUDE.md")))
-    documents.push("CLAUDE.md");
+  walk(
+    repositoryRoot,
+    (path, name) => {
+      if (isRetiredInstructionPath(name))
+        failures.push(
+          `${relative(repositoryRoot, path)}: project instructions belong in AGENTS.md`,
+        );
+    },
+    true,
+  );
   for (const path of documents) {
     // Historical and imported fixtures retain their original filenames and contents.
     if (
@@ -133,11 +145,6 @@ export function checkHarnessConfiguration(
         )
     )
       continue;
-    if (path.endsWith("CLAUDE.md")) {
-      failures.push(
-        `${path}: owner-maintained instructions belong in AGENTS.md`,
-      );
-    }
     if (
       path !== "AGENTS.md" &&
       path.endsWith("AGENTS.md") &&
