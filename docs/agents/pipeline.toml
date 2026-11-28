@@ -1,0 +1,43 @@
+# Start in the assigned Orca worktree. The caller may select a different client and model.
+agent = "codex"
+model = "gpt-6.2-sol"
+base = "main"
+checks = 'test -n "$(git log origin/main..HEAD --oneline)" && test -z "$(git status --porcelain)" && pnpm docs:check'
+
+[[task]]
+name = "implement"
+when = "ready"
+run = "/implement GitHub issue #{ticket}. Follow Platform implementation rules. Leave review reports, dispositions and the affected checks in $FACTORY_HANDOFF. Keep any PR a draft with the pipeline marker from docs/agents/ship.md."
+run_spec = "/implement-spec GitHub specification #{ticket} on the assigned integration branch. Record the review and checks in $FACTORY_HANDOFF. Keep the final PR a draft with the pipeline marker from docs/agents/ship.md."
+check = "{checks} && test -s \"$FACTORY_HANDOFF\""
+then = "verify"
+
+[[task]]
+name = "verify"
+when = "verify"
+verification = true
+run = "Independently verify #{ticket} under docs/agents/human-review.md, using verify-platform when applicable. Record observations or the reason verification is inapplicable. Write separate lines 'Verdict: PASS', 'Verdict: PASS+NOTES', 'Verdict: FAIL' or 'Verdict: BLOCKED' and 'Commit: <full SHA>' in $FACTORY_REPORT. Carry the report path and findings to $FACTORY_HANDOFF."
+check = '''
+test -f "$FACTORY_REPORT" &&
+test "$(sed -n 's/^Commit: //p' "$FACTORY_REPORT")" = "$(git rev-parse HEAD)" || exit 3
+case "$(sed -n 's/^Verdict: //p' "$FACTORY_REPORT")" in
+  PASS|PASS+NOTES) exit 0 ;;
+  *) echo "Verification did not pass"; exit 3 ;;
+esac
+'''
+then = "delivery"
+
+[[task]]
+name = "deliver"
+when = "delivery"
+reverify = "verify"
+run = "/deliver #{ticket} under the pipeline owner gate in docs/agents/ship.md. Use the reviews and verdict from $FACTORY_HANDOFF. Keep the marked PR a draft, wait for final-head CI, classify it, and hand the owner the PR link. Stop before ready-for-review, queue, auto-merge or merge. If a CI fix changes HEAD, return immediately for fresh verification."
+check = "python3 .agents/skills/run-pipeline/check_delivery.py"
+then = "needs-owner"
+
+[[task]]
+name = "rework"
+when = "rework"
+run = "Address the owner's feedback on the draft PR for #{ticket}, record the review, dispositions and affected checks in $FACTORY_HANDOFF and return it for independent verification. Keep the pipeline marker and the PR in draft."
+check = "{checks} && test -s \"$FACTORY_HANDOFF\""
+then = "verify"

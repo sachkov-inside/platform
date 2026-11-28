@@ -20,3 +20,5 @@ in English.
   verification and final-head CI. The [ship contract](ship.md) owns classification by the
   project-specific `owner-attention` skill, owner decisions and the merge queue. Apply that
   contract before marking a PR ready or merging. [Delivery](delivery.md#handoff) owns cleanup.
+
+For an explicitly assigned automated run, use `run-pipeline` with the GitHub issue number in its own task worktree. Add `--spec` for a whole specification. [Pipeline approval](ship.md#pipeline-approval) governs its final draft PR.

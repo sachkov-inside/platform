@@ -43,6 +43,15 @@ must approve this PR's result; a task assignment or approval of the rule change 
 The status is a rule, not a GitHub lock: agents work under the owner's GitHub account, so the
 comment's GitHub author cannot distinguish his words from an agent's.
 
+### Pipeline approval
+
+For a task explicitly started with `run-pipeline`, keep the PR a draft from its creation and
+include `<!-- run-pipeline: owner approval required -->` in its body on every update.
+Every worker and anyone resuming the marked PR follows this rule, including after
+«Внимание не требуется». Return the classified draft and its verified head to the owner.
+Only the owner's explicit approval of that result recorded in the PR permits marking it
+ready and entering the merge queue. A change to the task diff requires fresh approval.
+
 ### What merged without the owner
 
 Label the PR with its status: `attention:none`, `attention:decision` or `attention:required`. The

@@ -37,3 +37,7 @@ No installed procedure calls the excluded name or requires an `ask` alias.
 Platform retains `ai-models-refresh`, `impeccable`, `vercel-react-best-practices`,
 `modern-web-guidance`, `session-cleanup`, `local-stand`, `verify-platform` and `owner-attention`. `deliver` starts
 `owner-attention` under [ship](../../docs/agents/ship.md#owner-attention).
+
+## Experimental pipeline
+
+Invoke `run-pipeline` explicitly to run implementation, verification and delivery in fresh sessions. The [tasks](../../docs/agents/pipeline.toml) stop at a classified draft PR. The [pipeline approval rule](../../docs/agents/ship.md#pipeline-approval) applies to every such PR. The project-owned adapter derives from [Agent Kit’s experiment at the installed revision](https://github.com/KirillSachkov/agent-kit/tree/af7d0f5b6e9aced68587b09d2c706201fbdc0e1c/experiments/factory/skill/run-pipeline). Reconcile its Platform worktree and numeric issue handling when updating it.

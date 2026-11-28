@@ -28,3 +28,6 @@ apps/web/release-identity.json
 *storybook.log
 storybook-static
 production-access-report/
+
+# Local run-pipeline session transcripts, attempt reports and handoffs.
+/.factory/
