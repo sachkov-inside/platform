@@ -53,7 +53,7 @@ if action == ["api", "graphql"]:
     if os.environ.get("GITHUB_OFFLINE"):
         sys.exit("offline")
     children = [{"subIssues": {"totalCount": n}} for n in json.loads(os.getenv("CHILDREN", "[]"))]
-    result = [{"data":{"repository":{"issue":{"labels":{"nodes":[]},"subIssues":{"nodes":children}}}}}]
+    result = [{"data":{"repository":{"issue":{"labels":{"nodes":[],"pageInfo":{"hasNextPage":False}},"subIssues":{"nodes":children}}}}}]
 elif action == ["pr", "view"]:
     result = dict(number=42, state="OPEN", isDraft=True, isCrossRepository=False, baseRefName="main",
                   headRefName=git("branch", "--show-current"), headRefOid=git("rev-parse", "HEAD"),
@@ -97,12 +97,14 @@ print(json.dumps(result))
         self.assertNotEqual(self.run_ticket(reference="https://github.com/other/repo/issues/17").returncode, 0)
         self.env["CHILDREN"] = "[2]"
         self.assertNotEqual(self.run_ticket().returncode, 0)
+        self.assertNotEqual(self.run_ticket("--spec").returncode, 0)
         self.assertFalse(self.state.exists())
         self.env["CHILDREN"] = "[]"
         self.run_ticket().check_returncode()
         self.assertTrue(self.state.with_name("handoff.md.prompt").read_text().startswith("/implement "))
 
     def test_green_ci_and_attention_none_wait_for_owner_even_on_resume(self):
+        self.env["CHILDREN"] = "[0]"
         self.run_ticket("--spec").check_returncode()
         self.assertEqual(json.loads(self.state.read_text())["stage"], "needs-owner")
         journal = self.state.with_name("runs.jsonl")

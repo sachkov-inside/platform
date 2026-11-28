@@ -83,7 +83,7 @@ ISSUE_GRAPH = """
 query($number: Int!, $endCursor: String) {
   repository(owner: "sachkov-inside", name: "platform") {
     issue(number: $number) {
-      labels(first: 100) { nodes { name } }
+      labels(first: 100) { nodes { name } pageInfo { hasNextPage } }
       subIssues(first: 100, after: $endCursor) {
         nodes { subIssues(first: 1) { totalCount } }
         pageInfo { hasNextPage endCursor }
@@ -113,17 +113,35 @@ def is_spec(project, number):
     )
     if result.returncode:
         raise FactoryError(f"Cannot read GitHub issue #{number}: {result.stderr.strip()}")
-    has_children = False
-    for page in json.loads(result.stdout):
-        issue = page["data"]["repository"]["issue"]
-        if issue is None:
-            raise FactoryError(f"#{number} is not a Platform issue")
-        if any(label["name"] == "wayfinder:map" for label in issue["labels"]["nodes"]):
-            raise FactoryError("Choose a ticket or specification from the Wayfinder map")
-        children = issue["subIssues"]["nodes"]
-        if any(child["subIssues"]["totalCount"] for child in children):
-            raise FactoryError("Choose one specification from this version")
-        has_children |= bool(children)
+    try:
+        pages = json.loads(result.stdout)
+        if not isinstance(pages, list) or not pages:
+            raise ValueError("missing issue pages")
+        has_children = False
+        for page in pages:
+            issue = page["data"]["repository"]["issue"]
+            if issue is None:
+                raise FactoryError(f"#{number} is not a Platform issue")
+            labels = issue["labels"]
+            if labels["pageInfo"]["hasNextPage"]:
+                listing = subprocess.run(
+                    ["gh", "api", "--paginate", "--slurp",
+                     f"repos/sachkov-inside/platform/issues/{number}/labels?per_page=100"],
+                    cwd=project, text=True, capture_output=True, check=True,
+                )
+                names = [label["name"] for batch in json.loads(listing.stdout) for label in batch]
+            else:
+                names = [label["name"] for label in labels["nodes"]]
+            if "wayfinder:map" in names:
+                raise FactoryError("Choose a ticket or specification from the Wayfinder map")
+            counts = [child["subIssues"]["totalCount"] for child in issue["subIssues"]["nodes"]]
+            if any(type(count) is not int or count < 0 for count in counts):
+                raise ValueError("invalid sub-issue count")
+            if any(counts):
+                raise FactoryError("Choose one specification from this version")
+            has_children |= bool(counts)
+    except (KeyError, TypeError, ValueError, subprocess.CalledProcessError) as error:
+        raise FactoryError(f"Cannot determine the hierarchy of #{number}: {error}") from error
     return has_children
 
 
@@ -499,7 +517,10 @@ def main(argv=None):
                 raise FactoryError(f"{ticket.name} is already running")
             with held:
                 if "spec" not in ticket.state():
-                    ticket.update(spec=args.spec or is_spec(project, ticket.ref))
+                    detected = is_spec(project, ticket.ref)
+                    if args.spec and not detected:
+                        raise FactoryError("--spec requires a specification with child tickets")
+                    ticket.update(spec=detected)
         ticket.spec = bool(ticket.state()["spec"])
         if args.detach:
             if ticket and ticket.running():
