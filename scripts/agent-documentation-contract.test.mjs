@@ -50,6 +50,20 @@ describe("agent documentation contract", () => {
     assert.deepEqual(extractLocalMarkdownTargets(markdown), ["../GLOSSARY.md"]);
   });
 
+  it("preserves links between escaped backticks and skips multiline code spans", () => {
+    const markdown = [
+      "\\`[real](a.md)\\`",
+      "``code ` across",
+      "[example](missing.png) lines`` [real](b.md)",
+      "[`label`](c.md)",
+    ].join("\n");
+    assert.deepEqual(extractLocalMarkdownTargets(markdown), [
+      "a.md",
+      "b.md",
+      "c.md",
+    ]);
+  });
+
   it("covers agent documents, README, REPOSITORIES and runbooks", () => {
     const { documents, pathDocuments } =
       collectReferenceDocuments(repositoryRoot);

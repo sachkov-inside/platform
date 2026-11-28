@@ -71,7 +71,15 @@ export function extractMarkdownLinks(markdown) {
   const targets = [];
   const prose = splitFences(markdown).prose.join("\n");
   // Inline code may contain an example link or attachment rather than a rendered target.
-  const renderedProse = prose.replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/gu, "");
+  const renderedProse = prose
+    .split(/\n[ \t]*\n/u)
+    .map((paragraph) =>
+      paragraph.replace(
+        /\\[\\`]|(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)|`+/gu,
+        (match, delimiter) => (delimiter ? "" : match),
+      ),
+    )
+    .join("\n\n");
   const links = renderedProse.matchAll(
     /\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+[^)]*)?\)/gu,
   );

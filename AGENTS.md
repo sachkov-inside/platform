@@ -15,6 +15,7 @@ never a dependency.
 Questions and discussion get answers; files change only on an explicit request. Readiness labels,
 status requests and resumed chats are context, not an assignment.
 Use the [Agent Kit project settings](docs/agents/project-settings.md) for assigned work.
+Platform contracts take precedence over defaults in the shared skills, including on direct invocation.
 A ticket uses the implementation procedure; a whole specification uses `implement-spec`.
 After commit and independent review, `deliver` takes the result through verification and PR delivery. [Implementation](docs/agents/implementation.md) owns
 commit/review order and the no-ticket acceptance record. [PIPELINE.md](.agents/skills/PIPELINE.md) records the skills' source.
