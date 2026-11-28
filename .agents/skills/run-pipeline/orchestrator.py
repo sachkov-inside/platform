@@ -24,7 +24,7 @@ import time
 import tempfile
 import uuid
 
-from check_delivery import host, linked_pr
+from check_delivery import REPO, host, linked_pr
 
 try:
     import tomllib
@@ -412,7 +412,16 @@ def lead(pipeline, tasks, ticket, args):
             current = ticket.stage()
             if args.stage and not (args.stage == "rework" and current == "needs-owner"):
                 raise FactoryError("Rework starts from a draft waiting for the owner")
+            if current == "needs-owner" and not ticket.state().get("pr"):
+                legacy = ticket.state()
+                pr = linked_pr(legacy["branch"], ticket.ref, legacy["branch"], ticket.project)
+                if pr["headRefOid"] != legacy.get("verified_head"):
+                    raise FactoryError("The legacy PR no longer matches the verified commit")
+                ticket.update(pr={"number": pr["number"], "url": pr["url"]})
             if current in (DONE, "cancelled", "needs-owner") and not args.stage:
+                if current == "needs-owner" and not ticket.state().get("implementation_report"):
+                    raise FactoryError("Legacy delivery has shared notes only; use --stage rework for fresh reports, "
+                                       "or finish after its verified PR merges")
                 exit_code = 0
                 return exit_code
             work, _ = place(pipeline, ticket)
@@ -497,9 +506,26 @@ def finish(ticket, deferred=None, cancel=False):
             else:
                 if state.get("stage") not in ("needs-owner", DONE):
                     raise FactoryError("Only a verified delivery can finish as merged")
-                pr = linked_pr(state.get("pr", {}).get("number") or branch, ticket.ref, branch, ticket.project)
+                ref = state.get("pr", {}).get("number") or branch
+                if not ref:
+                    # A completed legacy run may have cleared both branch and worktree.
+                    head = state.get("verified_head", "")
+                    if not re.fullmatch(r"[0-9a-f]{40}", head):
+                        raise FactoryError("No verified Git commit in the legacy record")
+                    rows = json.loads(subprocess.check_output(
+                        ["gh", "api", "--paginate", "--slurp", f"repos/{REPO}/commits/{head}/pulls"],
+                        cwd=ticket.project, text=True, timeout=30))
+                    candidates = [row for page in rows for row in page if row["merged_at"] and
+                                  row["head"]["sha"] == head and re.fullmatch(
+                                      r"[^/]+/" + ticket.ref + r"-.+", row["head"]["ref"])]
+                    if len(candidates) != 1:
+                        raise FactoryError("Could not identify one merged PR for the legacy commit")
+                    ref = candidates[0]["number"]
+                    branch = candidates[0]["head"]["ref"]
+                pr = linked_pr(ref, ticket.ref, branch, ticket.project)
                 if pr["state"] != "MERGED" or pr["headRefOid"] != state.get("verified_head"):
                     raise FactoryError("The verified PR head has not been merged")
+                ticket.update(pr={"number": pr["number"], "url": pr["url"]})
         remains = (work and Path(work).exists()) or (
             branch and git(ticket.project, "show-ref", "--verify", "--quiet", "refs/heads/" + branch).returncode == 0)
         reason = (deferred or state.get("cleanup_pending") or "worktree or local branch remains") if remains else deferred

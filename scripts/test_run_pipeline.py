@@ -62,6 +62,9 @@ elif action == ["pr", "view"]:
                   autoMergeRequest=None, labels=[{"name":"attention:none"}],
                   body="<!-- run-pipeline: owner approval required -->")
     result.update(json.loads(os.getenv("PR_CHANGES", "{}")))
+elif sys.argv[1] == "api" and sys.argv[-1].endswith("/pulls"):
+    result = [[{"number":42,"merged_at":"2026-01-01","head":{"sha":git("rev-parse","HEAD"),
+                "ref":git("branch","--show-current")}}]]
 elif action == ["issue", "view"]:
     result = {"state":"CLOSED", "stateReason":"NOT_PLANNED"}
 elif action == ["pr", "list"]:
@@ -246,6 +249,20 @@ else:
                                 self.assertEqual(last["agent_exit"], 0 if mode == "exit" else 124)
                             elif mode == "stop":
                                 self.assertTrue(last["stopped"])
+
+    def test_legacy_delivery_can_recover_pr_after_cleanup(self):
+        self.run_ticket().check_returncode()
+        state = json.loads(self.state.read_text())
+        state.pop("pr")
+        state.pop("implementation_report")
+        self.state.write_text(json.dumps(state))
+        self.assertNotEqual(self.run_ticket().returncode, 0)
+        self.assertEqual(json.loads(self.state.read_text())["pr"]["number"], 42)
+        state.update(stage="done", worktree=None, branch=None)
+        self.state.write_text(json.dumps(state))
+        self.env["PR_CHANGES"] = json.dumps({"state":"MERGED"})
+        self.finish().check_returncode()
+        self.assertEqual(json.loads(self.state.read_text())["outcome"], "done")
 
     def test_wait_preserves_preflight_failure(self):
         self.env["GITHUB_OFFLINE"] = "yes"
