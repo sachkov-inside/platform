@@ -70,7 +70,9 @@ export function extractMarkdownLinks(markdown) {
   /** @type {{ file: string; fragment: string }[]} */
   const targets = [];
   const prose = splitFences(markdown).prose.join("\n");
-  const links = prose.matchAll(
+  // Inline code may contain an example link or attachment rather than a rendered target.
+  const renderedProse = prose.replace(/(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)/gu, "");
+  const links = renderedProse.matchAll(
     /\[[^\]]*\]\((<[^>]+>|[^)\s]+)(?:\s+[^)]*)?\)/gu,
   );
 

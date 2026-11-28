@@ -42,6 +42,7 @@ describe("agent documentation contract", () => {
     const markdown = [
       "[local](../GLOSSARY.md#material)",
       "[external](https://example.com/reference)",
+      "`![example](./file.png)`",
       "[anchor](#completion)",
       "[route](/materials/example)",
     ].join("\n");
@@ -416,20 +417,20 @@ describe("harness routing contract", () => {
     const root = linkedRepository("harness-routing-", ["AGENTS.md"]);
     const skills = join(root, ".agents/skills");
     try {
-      rmSync(join(skills, "ship"));
+      rmSync(join(skills, "deliver"));
       assert.deepEqual(checkHarnessRouting(root), [
-        ".agents/skills/ship/SKILL.md: implementation route skill is missing",
+        ".agents/skills/deliver/SKILL.md: implementation route skill is missing",
       ]);
-      mkdirSync(join(skills, "ship"));
+      mkdirSync(join(skills, "deliver"));
       writeFileSync(
-        join(skills, "ship/SKILL.md"),
+        join(skills, "deliver/SKILL.md"),
         "[Zones](references/zones.md)\n",
       );
       assert.deepEqual(checkHarnessRouting(root), [
-        ".agents/skills/ship/SKILL.md: local pointer does not resolve: references/zones.md",
+        ".agents/skills/deliver/SKILL.md: local pointer does not resolve: references/zones.md",
       ]);
-      mkdirSync(join(skills, "ship/references"));
-      writeFileSync(join(skills, "ship/references/zones.md"), "Zones\n");
+      mkdirSync(join(skills, "deliver/references"));
+      writeFileSync(join(skills, "deliver/references/zones.md"), "Zones\n");
       assert.deepEqual(checkHarnessRouting(root), []);
       for (const retired of ["classify-change", "orchestrate"]) {
         mkdirSync(join(skills, retired));

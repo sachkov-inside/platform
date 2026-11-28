@@ -1,6 +1,6 @@
 # Ship
 
-Platform facts for the `ship` skill: the merge, the owner-attention status and what it permits.
+Platform facts for the `deliver` skill: the merge, the owner-attention status and what it permits.
 [Human participation](human-review.md) owns the rules of evidence; [owner attention](owner-attention.md)
 owns the conditions of the status.
 

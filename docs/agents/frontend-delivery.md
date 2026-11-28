@@ -29,7 +29,7 @@ A prototype stays outside production imports and uses fixtures or in-memory stat
 UI variants use an isolated application route on a prototype branch. Logic prototypes follow the skill. Open the variants in a
 browser, check the relevant viewport sizes and the interaction that answers the design question, and
 share the URL with its limits as soon as it works. Full checks, finish review, an Issue, a PR and
-`ship` are not needed for the preview. Record the proof and the owner's decision on a `prototype/*`
+`deliver` are not needed for the preview. Record the proof and the owner's decision on a `prototype/*`
 branch before promotion or a handoff to another session. A selected variant records a direction;
 implementation starts when the owner assigns it.
 

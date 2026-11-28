@@ -152,14 +152,14 @@ export function checkHarnessConfiguration(
   return failures;
 }
 
-/** Skills of the implementation route; `sync-pipeline` installs them together. */
+/** Skills required by the project implementation and delivery route. */
 export const implementationRoute = [
   "implement",
   "implement-spec",
   "tdd",
   "code-review",
   "pr",
-  "ship",
+  "deliver",
 ];
 
 /** @param {string} repositoryRoot */
@@ -175,7 +175,12 @@ export function checkHarnessRouting(repositoryRoot = defaultRepositoryRoot) {
       );
     }
   }
-  for (const retired of ["orchestrate", "classify-change"]) {
+  for (const retired of [
+    "orchestrate",
+    "classify-change",
+    "ship",
+    "setup-matt-pocock-skills",
+  ]) {
     if (existsSync(resolve(repositoryRoot, ".agents/skills", retired))) {
       failures.push(
         `.agents/skills/${retired}: superseded skill remains active`,
@@ -183,7 +188,7 @@ export function checkHarnessRouting(repositoryRoot = defaultRepositoryRoot) {
     }
   }
   const files = ["AGENTS.md", ".agents/skills/PIPELINE.md"];
-  for (const skill of [...implementationRoute, "setup-matt-pocock-skills"]) {
+  for (const skill of [...implementationRoute, "setup-project"]) {
     walk(resolve(repositoryRoot, ".agents/skills", skill), (path, name) => {
       if (name.endsWith(".md")) files.push(relative(repositoryRoot, path));
     });
