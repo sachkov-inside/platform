@@ -46,7 +46,7 @@ comment's GitHub author cannot distinguish his words from an agent's.
 ### Pipeline approval
 
 For a task explicitly started with `run-pipeline`, keep the PR a draft from its creation and
-include `<!-- run-pipeline: owner approval required -->` in its body on every update.
+include `<!-- run-pipeline: owner approval required -->` on a separate line in its body on every update.
 Every worker and anyone resuming the marked PR follows this rule, including after
 «Внимание не требуется». Return the classified draft and its verified head to the owner.
 Only the owner's explicit approval of that result recorded in the PR permits marking it

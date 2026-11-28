@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -29,11 +30,15 @@ class PlatformPipeline(unittest.TestCase):
             path.write_text("#!/bin/sh\nset -eu\n" + body)
             path.chmod(0o755)
 
-        command("pnpm", 'test "$*" = docs:check\n')
+        command("pnpm", """
+if [ "$1" = docs:check ]; then exit 0; fi
+test "$*" = "ci:wait --repo sachkov-inside/platform --pr 42 --sha $(git rev-parse HEAD) --timeout-seconds 120"
+test "${CI_RESULT:-SUCCESS}" = SUCCESS
+""")
         command("worker", """
 case "$FACTORY_TASK" in
   implement) echo review > "$FACTORY_HANDOFF"; git commit --quiet --allow-empty -m ticket ;;
-  verify) printf 'Verdict: %s\\nCommit: %s\\n' "${VERDICT:-PASS}" "$(git rev-parse HEAD)" > "$FACTORY_REPORT" ;;
+  verify) if [ "${DIRTY:-no}" = yes ]; then touch changed; fi; printf 'Verdict: %s\\nCommit: %s\\n' "${VERDICT:-PASS}" "$(git rev-parse HEAD)" > "$FACTORY_REPORT" ;;
   deliver) : ;;
   *) exit 1 ;;
 esac
@@ -44,10 +49,8 @@ import json, os, subprocess, sys
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 action = sys.argv[1:3]
-if action == ["pr", "checks"]:
-    result = [{"name": "CI Gate", "state": os.getenv("CI_RESULT", "SUCCESS")}]
-elif action == ["pr", "view"]:
-    result = dict(state="OPEN", isDraft=True, isCrossRepository=False, baseRefName="main",
+if action == ["pr", "view"]:
+    result = dict(number=42, state="OPEN", isDraft=True, isCrossRepository=False, baseRefName="main",
                   headRefName=git("branch", "--show-current"), headRefOid=git("rev-parse", "HEAD"),
                   autoMergeRequest=None, labels=[{"name":"attention:none"}],
                   body="<!-- run-pipeline: owner approval required -->")
@@ -61,7 +64,6 @@ print(json.dumps(result))
         (self.repo / config.parent).mkdir(parents=True)
         shutil.copyfile(ROOT / config, self.repo / config)
         shutil.copytree(ROOT / SKILL, self.repo / SKILL, ignore=shutil.ignore_patterns("__pycache__"))
-        (self.repo / ".gitignore").write_text("/.factory/\n")
         def git(*args):
             subprocess.run(["git", *args], cwd=self.repo, capture_output=True, check=True)
         git("init", "-b", "main")
@@ -72,7 +74,7 @@ print(json.dumps(result))
         git("commit", "-m", "baseline")
         git("update-ref", "refs/remotes/origin/main", "HEAD")
         git("worktree", "add", "-b", "feat/17-example", str(self.work))
-        self.state = self.repo / ".factory/17/state.json"
+        self.state = self.repo / ".git/run-pipeline/17/state.json"
 
     def run_ticket(self, *args, cwd=None):
         return subprocess.run([sys.executable, str(SKILL / "orchestrator.py"), "run", "17", *args],
@@ -99,6 +101,48 @@ print(json.dumps(result))
         self.env.update(PR_CHANGES="{}", CI_RESULT="PENDING")
         self.run_ticket().check_returncode()
         self.assertEqual(json.loads(self.state.read_text())["stage"], "blocked")
+
+    def test_worker_group_closes_on_exit_timeout_and_owner_stop(self):
+        # The child keeps a connection until killed. EOF observes cleanup even after its parent exits.
+        probe = self.repo.parent / "probe.py"
+        probe.write_text("""
+import os, signal, socket, subprocess, sys
+if sys.argv[1] == "child":
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)
+    stream = socket.create_connection(("127.0.0.1", int(os.environ["PROBE_PORT"])))
+    print("connected", flush=True)
+    stream.recv(1)
+else:
+    child = subprocess.Popen([sys.executable, __file__, "child"], stdout=subprocess.PIPE)
+    child.stdout.readline()
+    if os.environ["PROBE_MODE"] != "exit":
+        signal.pause()
+""")
+        with socket.socket() as server:
+            server.bind(("127.0.0.1", 0))
+            server.listen()
+            server.settimeout(10)
+            for mode in ("exit", "timeout", "stop"):
+                with self.subTest(mode=mode):
+                    env = dict(self.env, FACTORY_AGENT=f"{sys.executable} {probe}",
+                               PROBE_PORT=str(server.getsockname()[1]), PROBE_MODE=mode)
+                    args = [sys.executable, str(SKILL / "orchestrator.py"), "run", "17",
+                            "--stage", "ready", "--timeout", "2"]
+                    with subprocess.Popen(args, cwd=self.work, env=env,
+                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as run:
+                        connection, _ = server.accept()
+                        with connection:
+                            if mode == "stop":
+                                run.terminate()
+                            run.wait(timeout=10)
+                            connection.settimeout(5)
+                            self.assertEqual(connection.recv(1), b"")
+
+    def test_uncommitted_verification_cannot_reach_delivery(self):
+        self.env["DIRTY"] = "yes"
+        self.run_ticket().check_returncode()
+        self.assertEqual(json.loads(self.state.read_text())["blocked_at"], "verify")
+        self.assertFalse((self.repo / ".factory").exists())
 
     def test_verification_failure_and_primary_checkout_stop(self):
         self.assertNotEqual(self.run_ticket(cwd=self.repo).returncode, 0)

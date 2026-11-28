@@ -6,10 +6,8 @@ stage calls for (a fresh headless session of the client), runs the task's check 
 moves the ticket to the next stage. The tasks live in the project's
 docs/agents/pipeline.toml; this program only walks them, on this machine as the runner.
 
-State is the ticket's stage (a line in a ticket file, else state.json) and one folder per
-ticket under .factory/: state.json, the journal of runs and each run's log. An
-orchestrator that dies or is stopped loses nothing: the next one starts from the
-recorded stage.
+The repository's common Git directory holds run-pipeline/<issue>/state.json,
+the attempt journal and session logs across task worktree cleanup.
 """
 import argparse
 import fcntl
@@ -18,7 +16,6 @@ import os
 from pathlib import Path
 import re
 import shlex
-import shutil
 import signal
 import subprocess
 import sys
@@ -29,7 +26,6 @@ try:
 except ImportError:
     sys.exit("factory: this program needs Python 3.11 or newer")
 
-STAGE = re.compile(r"^\*\*Stage:\*\* *(\S+) *$", re.M)
 SESSION = re.compile(r'"(?:session_id|thread_id|sessionID)"\s*:\s*"([^"]+)"')
 BLOCKED = "blocked"
 DONE = "done"
@@ -83,75 +79,21 @@ def worktree_roots(project):
     return [Path(entry[9:]) for entry in listing.stdout.split("\0") if entry.startswith("worktree ")] or [project]
 
 
+def records_root(project):
+    common = git(project, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if common.returncode:
+        raise FactoryError("Start from a Platform Git checkout")
+    return Path(common.stdout.strip()) / "run-pipeline"
+
+
 class Ticket:
-    """A ticket or spec file of the local tracker, or a reference the host tracker understands."""
+    """An assigned GitHub issue with records shared across project worktrees."""
 
     def __init__(self, project, ref, spec=False):
-        path = project / ref
         self.project = project
-        self.file = path if not ref.isdecimal() and path.is_file() else None
-        self.ref = str(path.relative_to(project)) if self.file else ref
-        if not self.file:
-            self.name = re.sub(r"[^A-Za-z0-9._-]+", "-", ref).strip("-")
-        elif path.name == "spec.md":  # a spec is named by its feature folder
-            self.name = path.parent.name
-        elif path.parent.name == "issues":  # ticket numbers restart in every feature
-            self.name = f"{path.parent.parent.name}-{path.stem}"
-        else:
-            self.name = path.stem
-        if not self.name:
-            raise FactoryError(f"Cannot name the ticket: {ref}")
-        self.folder = project / ".factory" / self.name
-        roots = worktree_roots(project)
-        self.durable_folder = roots[0] / ".factory" / self.name
-        if self.file and ((self.durable_folder / "state.json").is_file() or not (self.folder / "state.json").exists()):
-            self.folder = self.durable_folder
-        if not self.file:
-            for record in self.durable_folder.parent.glob("*/state.json"):
-                if json.loads(record.read_text()).get("ref") == self.ref:
-                    self.name = record.parent.name
-                    self.durable_folder = record.parent
-                    break
-            self.folder = self.durable_folder
-            if not (self.folder / "state.json").exists():
-                legacy = [root / ".factory" / self.name for root in roots[1:]
-                          if (root / ".factory" / self.name / "state.json").is_file()]
-                if len(legacy) > 1:
-                    raise FactoryError(f"Multiple legacy runs for {ref}: {legacy}")
-                if legacy:
-                    self.folder = legacy[0]
-        known = self.state().get("ref", self.ref)
-        if known != self.ref:
-            raise FactoryError(f"{self.ref} and {known} share the name {self.name}; rename one of them")
-        self.spec = spec or bool(self.file and path.name == "spec.md") or bool(self.state().get("spec"))
-
-    def preserve_legacy_run(self):
-        """Publish an intact snapshot before the linked checkout can be cleaned."""
-        if self.folder == self.durable_folder:
-            return
-        parent = self.durable_folder.parent
-        parent.mkdir(exist_ok=True)
-        if self.durable_folder.exists():
-            raise FactoryError(f"An existing run occupies {self.durable_folder}")
-        with tempfile.TemporaryDirectory(dir=parent) as temporary:
-            snapshot = Path(temporary) / self.name
-            shutil.copytree(self.folder, snapshot, symlinks=True)
-            evidence = self.folder.parent.parent / ".evidence/report.md"
-            if evidence.is_file():
-                shutil.copyfile(evidence, snapshot / "legacy-verification.md")
-            state_path = snapshot / "state.json"
-            state = json.loads(state_path.read_text())
-            state["stage"] = self.stage()
-            if state.get("verification_report"):
-                old = Path(state["verification_report"])
-                if old.is_relative_to(self.folder):
-                    state["verification_report"] = str(self.durable_folder / old.relative_to(self.folder))
-            state_path.write_text(json.dumps(state, indent=2) + "\n")
-            ignore = parent / ".gitignore"
-            if not ignore.exists():
-                ignore.write_text("*\n")
-            snapshot.rename(self.durable_folder)
-        self.folder = self.durable_folder
+        self.name = self.ref = ref
+        self.folder = records_root(project) / ref
+        self.spec = spec or bool(self.state().get("spec"))
 
     def state(self):
         path = self.folder / "state.json"
@@ -161,9 +103,6 @@ class Ticket:
         """Only the process that leads the ticket writes its state; a whole file replaces the old one."""
         state = self.state() | {"ref": self.ref} | changes
         self.folder.mkdir(parents=True, exist_ok=True)
-        ignore = self.folder.parent / ".gitignore"
-        if not ignore.exists():
-            ignore.write_text("*\n")
         fresh = self.folder / "state.json.new"
         fresh.write_text(json.dumps(state, indent=2) + "\n")
         os.replace(fresh, self.folder / "state.json")
@@ -187,21 +126,9 @@ class Ticket:
         return held is None
 
     def stage(self):
-        if self.file:
-            found = STAGE.search(self.file.read_text())
-            return found[1] if found else None
         return self.state().get("stage")
 
     def set_stage(self, value, note=None):
-        if not self.file:
-            self.update(stage=value, note=note)
-            return
-        text = self.file.read_text()
-        line = f"**Stage:** {value}"
-        text = STAGE.sub(line, text, count=1) if STAGE.search(text) else text.rstrip("\n") + f"\n\n{line}\n"
-        if note:
-            text = text.rstrip("\n") + f"\n\n> {note}\n"
-        self.file.write_text(text)
         self.update(stage=value, note=note)
 
     def journal(self, **record):
@@ -260,15 +187,14 @@ def start_run(argv, work, env, log, timeout):
             return child.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             return 124
-        finally:  # a timeout, a stop or a crash here: nothing the run started outlives it
+        finally:
+            # The launcher may exit before its children. End the entire owned group.
             for sign in (signal.SIGTERM, signal.SIGKILL):
-                if child.poll() is not None:
-                    break
                 try:
                     os.killpg(child.pid, sign)
-                    child.wait(timeout=10)
-                except (ProcessLookupError, subprocess.TimeoutExpired):
-                    pass
+                except ProcessLookupError:
+                    break
+            child.wait()
 
 
 def run_task(pipeline, tasks, ticket, timeout):
@@ -278,8 +204,7 @@ def run_task(pipeline, tasks, ticket, timeout):
         return None
     work = place(pipeline, ticket)
     branch = ticket.state().get("branch")
-    # A run reads the ticket where it works; a ticket file git does not carry stays in the project.
-    ref = ticket.ref if not ticket.file or (work / ticket.ref).is_file() else str(ticket.file)
+    ref = ticket.ref
     env = os.environ | {"FACTORY_TICKET": ref, "FACTORY_TICKET_NAME": ticket.name, "FACTORY_TASK": task["name"]}
     agent = chosen(pipeline, task, ticket, "agent") or "claude"
     model, effort = chosen(pipeline, task, ticket, "model"), chosen(pipeline, task, ticket, "effort")
@@ -299,6 +224,8 @@ def run_task(pipeline, tasks, ticket, timeout):
     argv = agent_argv(pipeline, agent, model, prompt, effort)
     reason = "the task's check did not pass"
     limit = int(task.get("timeout", timeout))
+    if git(work, "status", "--porcelain").stdout.strip():
+        raise FactoryError("Restore a clean assigned worktree before starting a stage")
     for _ in range(int(task.get("attempts", 1))):
         attempt = len(list(ticket.folder.glob(f"{task['name']}-*.jsonl"))) + 1  # counted across starts; each keeps its log
         attempt_dir = Path(tempfile.mkdtemp(prefix=f"{task['name']}-{attempt}-", dir=ticket.folder))
@@ -323,10 +250,16 @@ def run_task(pipeline, tasks, ticket, timeout):
                 check = subprocess.CompletedProcess([], 3, f"worker changed the assigned branch {branch}", "")
             elif code:
                 check = subprocess.CompletedProcess([], 1, f"agent exited {code}", "")
+            elif git(work, "status", "--porcelain").stdout.strip():
+                check = subprocess.CompletedProcess([], 3, "The worker left uncommitted changes", "")
             elif task.get("verification") and git(work, "rev-parse", "HEAD").stdout.strip() != start_head:
                 check = subprocess.CompletedProcess([], 1, "HEAD changed during verification", "")
             else:
-                check = subprocess.run(task["check"], shell=True, cwd=work, env=env, capture_output=True, text=True)
+                remaining = max(0, limit - (time.monotonic() - started))
+                check_log = attempt_dir / "check.out"
+                exit_code = start_run(["/bin/sh", "-c", task["check"]], work, env, check_log, remaining)
+                check = subprocess.CompletedProcess([], exit_code, check_log.read_text(errors="replace"),
+                                                    check_log.with_suffix(".stderr").read_text(errors="replace"))
         finally:
             ticket.update(running=None)
         output = (check.stdout + check.stderr).strip()
@@ -402,21 +335,13 @@ def finish(ticket, deferred=None):
         ticket.update(worktree=work if reason else None, branch=branch if reason else None,
                       cleanup_pending=reason, blocked_at=None)
         ticket.set_stage(DONE)
-        ticket.preserve_legacy_run()
     finally:
         held.close()
 
 
-def tickets_in(project, pattern):
-    found = set(project.glob(pattern)) | set(project.glob(".scratch/*/issues/*.md"))
-    files = {path for path in found if path.is_file() and STAGE.search(path.read_text())}
-    tickets = {ticket.name: ticket for ticket in (Ticket(project, str(path.relative_to(project))) for path in sorted(files))}
-    states = set(project.glob(".factory/*/state.json")) | {path for root in worktree_roots(project) for path in (root / ".factory").glob("*/state.json")}
-    for state in sorted(states):  # saved tickets may outlive the checkout holding their file
-        saved = json.loads(state.read_text())
-        if state.parent.name not in tickets and "stage" in saved:
-            tickets[state.parent.name] = Ticket(project, saved.get("ref", state.parent.name))
-    return list(tickets.values())
+def tickets_in(project):
+    return [Ticket(project, state.parent.name) for state in sorted(records_root(project).glob("*/state.json"))
+            if state.parent.name.isdecimal()]
 
 
 def event(entry):
@@ -471,11 +396,9 @@ def status_line(ticket):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0], allow_abbrev=False)
-    parser.add_argument("command", choices=("run", "status", "stop", "wait", "finish", "preserve"))
-    parser.add_argument("ticket", nargs="?", help="ticket or spec file relative to the project, or a tracker reference; "
-                                                "run and status take every staged ticket without it")
+    parser.add_argument("command", choices=("run", "status", "stop", "wait", "finish"))
+    parser.add_argument("ticket", nargs="?", help="GitHub issue number; omit for a status listing")
     parser.add_argument("--project", type=Path, default=Path.cwd())
-    parser.add_argument("--tickets", default=".scratch/*/*.md", help="glob of local ticket files that may carry a stage")
     parser.add_argument("--stage", help="run: start the named ticket from this stage, such as rework")
     parser.add_argument("--spec", action="store_true", help="run: the tracker reference is a spec with tickets")
     for key in CHOICES:
@@ -496,7 +419,7 @@ def main(argv=None):
         if args.command not in ("run", "status") and ticket is None:
             raise FactoryError(f"{args.command} needs a ticket")
         if args.command == "status":
-            for item in [ticket] if ticket else tickets_in(project, args.tickets):
+            for item in [ticket] if ticket else tickets_in(project):
                 print(status_line(item))
             return 0
         if args.command == "stop":
@@ -512,16 +435,6 @@ def main(argv=None):
                 time.sleep(0.2)
             print(f"Stopped {ticket.name}; run it again to continue from {ticket.stage()}")
             return 0
-        if args.command == "preserve":
-            if not ticket.state():
-                raise FactoryError(f"No recorded run for {ticket.ref}")
-            held = ticket.lock()
-            if held is None:
-                raise FactoryError(f"{ticket.name} is still running")
-            with held:
-                ticket.preserve_legacy_run()
-            print(status_line(ticket))
-            return 0
         if args.command == "finish":
             finish(ticket, args.defer_cleanup)
             print(status_line(ticket))
@@ -536,7 +449,7 @@ def main(argv=None):
             if ticket and ticket.running():
                 raise FactoryError(f"{ticket.name} is already running")
             again = [sys.executable, str(Path(__file__).resolve()), *[arg for arg in (argv or sys.argv[1:]) if arg != "--detach"]]
-            folder = ticket.folder if ticket else project / ".factory"
+            folder = ticket.folder
             folder.mkdir(parents=True, exist_ok=True)
             with (folder / "run.log").open("a") as out:
                 child = subprocess.Popen(again, cwd=Path.cwd(), stdin=subprocess.DEVNULL, stdout=out, stderr=out,
@@ -571,9 +484,6 @@ def main(argv=None):
                     ticket.set_stage(tasks[0]["when"])
             lead(pipeline, tasks, ticket, args.timeout, first_stage)
             return 0
-        while any([lead(pipeline, tasks, item, args.timeout) for item in tickets_in(project, args.tickets)]):
-            pass
-        return 0
     except Stopped:
         print("factory: stopped", file=sys.stderr)
         return 130

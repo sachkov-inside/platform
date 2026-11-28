@@ -14,14 +14,11 @@ def check():
     if not head or output("git", "rev-parse", "HEAD") != head:
         return "Delivery changed HEAD; fresh verification is required"
     branch = output("git", "branch", "--show-current")
-    checks = json.loads(output("gh", "pr", "checks", branch, "--required", "--json", "name,state"))
-    if not any(row["name"] == "CI Gate" and row["state"] == "SUCCESS" for row in checks):
-        return "CI Gate has not passed"
-    if any(row["state"] not in {"SUCCESS", "SKIPPED", "NEUTRAL"} for row in checks):
-        return "A required check has not passed"
-
+    number = json.loads(output("gh", "pr", "view", branch, "--json", "number"))["number"]
+    output("pnpm", "ci:wait", "--repo", "sachkov-inside/platform", "--pr", str(number),
+           "--sha", head, "--timeout-seconds", "120")
     fields = "state,isDraft,isCrossRepository,baseRefName,headRefName,headRefOid,autoMergeRequest,body,labels"
-    pr = json.loads(output("gh", "pr", "view", branch, "--json", fields))
+    pr = json.loads(output("gh", "pr", "view", str(number), "--json", fields))
     if (pr["state"], pr["isDraft"], pr["isCrossRepository"], pr["autoMergeRequest"]) != ("OPEN", True, False, None):
         return "Expected an open same-repository draft with auto-merge disabled"
     if (pr["baseRefName"], pr["headRefName"], pr["headRefOid"]) != ("main", branch, head):
