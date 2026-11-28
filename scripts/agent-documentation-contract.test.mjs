@@ -1,4 +1,5 @@
 // @ts-check
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   mkdirSync,
@@ -509,6 +510,29 @@ describe("AGENTS-owned harness configuration", () => {
       ".claude/rules/platform.md",
     ])
       assert.equal(isRetiredInstructionPath(path), false);
+  });
+  it("rejects a tracked legacy instruction even under a build directory", () => {
+    const root = mkdtempSync(join(tmpdir(), "harness-index-"));
+    try {
+      execFileSync("git", ["init", "-q", root]);
+      writeFileSync(join(root, "AGENTS.md"), "Session mode: main\n");
+      const hash = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+        cwd: root,
+        input: "",
+        encoding: "utf8",
+      }).trim();
+      const path = "dist/nested/Claude.MD";
+      execFileSync(
+        "git",
+        ["update-index", "--add", "--cacheinfo", `100644,${hash},${path}`],
+        { cwd: root },
+      );
+      assert.deepEqual(checkHarnessConfiguration(root), [
+        `${path}: project instructions belong in AGENTS.md`,
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
   it("rejects ambiguous session modes and a retired WORKFLOW.md", () => {
     const root = mkdtempSync(join(tmpdir(), "harness-config-"));

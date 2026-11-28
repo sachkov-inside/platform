@@ -1,4 +1,5 @@
 // @ts-check
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -125,16 +126,26 @@ export function checkHarnessConfiguration(
     );
   }
   const documents = collectAgentDocumentation(repositoryRoot);
+  const retiredPaths = new Set();
+  if (existsSync(resolve(repositoryRoot, ".git")) || process.env["GIT_DIR"]) {
+    const tracked = execFileSync(
+      "git",
+      ["ls-files", "-z", "--", ":(icase,glob)**/claude.md"],
+      { cwd: repositoryRoot, encoding: "utf8" },
+    );
+    for (const path of tracked.split("\0").filter(Boolean))
+      retiredPaths.add(path);
+  }
   walk(
     repositoryRoot,
     (path, name) => {
       if (isRetiredInstructionPath(name))
-        failures.push(
-          `${relative(repositoryRoot, path)}: project instructions belong in AGENTS.md`,
-        );
+        retiredPaths.add(relative(repositoryRoot, path));
     },
     true,
   );
+  for (const path of [...retiredPaths].sort())
+    failures.push(`${path}: project instructions belong in AGENTS.md`);
   for (const path of documents) {
     // Historical and imported fixtures retain their original filenames and contents.
     if (
