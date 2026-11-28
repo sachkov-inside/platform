@@ -164,6 +164,7 @@ print(json.dumps(result))
             fcntl.flock(lease, fcntl.LOCK_EX)
             self.assertIn("owns this worktree", self.run_ticket().stderr)
             self.assertFalse(self.state.with_name("runs.jsonl").exists())
+            self.assertNotIn("worktree", json.loads(self.state.read_text()))
 
     def test_fresh_rework_and_verified_merge(self):
         self.run_ticket().check_returncode()
@@ -190,6 +191,9 @@ print(json.dumps(result))
         self.run_ticket().check_returncode()
         attempts = self.state.with_name("runs.jsonl").read_text().splitlines()
         self.assertEqual([json.loads(row)["task"] for row in attempts[-2:]], ["verify", "deliver"])
+        self.env["PR_CHANGES"] = json.dumps({"state":"MERGED"})
+        self.assertNotEqual(self.finish("--cancel").returncode, 0)
+        self.env["PR_CHANGES"] = json.dumps({"state":"CLOSED"})
         self.finish("--cancel").check_returncode()
         self.assertEqual(json.loads(self.state.read_text())["stage"], "cancelled")
 
@@ -218,7 +222,7 @@ else:
                     env = dict(self.env, FACTORY_AGENT=f"{sys.executable} {probe}",
                                PROBE_PORT=str(server.getsockname()[1]), PROBE_MODE=mode)
                     args = [sys.executable, str(SKILL / "orchestrator.py"), "run", "17",
-                            "--timeout", "2"]
+                            "--timeout", "2" if mode == "timeout" else "20"]
                     with subprocess.Popen(args, cwd=self.work, env=env,
                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as run:
                         connection, _ = server.accept()
@@ -237,6 +241,19 @@ else:
                             run.wait(timeout=10)
                             connection.settimeout(12)
                             self.assertEqual(connection.recv(1), b"")
+                            last = json.loads(self.state.with_name("runs.jsonl").read_text().splitlines()[-1])
+                            if mode in ("exit", "timeout"):
+                                self.assertEqual(last["agent_exit"], 0 if mode == "exit" else 124)
+                            elif mode == "stop":
+                                self.assertTrue(last["stopped"])
+
+    def test_wait_preserves_preflight_failure(self):
+        self.env["GITHUB_OFFLINE"] = "yes"
+        self.assertNotEqual(self.run_ticket().returncode, 0)
+        result = subprocess.run([sys.executable, str(SKILL / "orchestrator.py"), "wait", "17"],
+                                cwd=self.work, env=self.env, capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("offline", result.stdout)
 
     def test_uncommitted_verification_cannot_reach_delivery(self):
         self.env["DIRTY"] = "yes"

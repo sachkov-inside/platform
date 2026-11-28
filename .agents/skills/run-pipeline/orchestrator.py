@@ -245,9 +245,7 @@ def place(pipeline, ticket):
         raise FactoryError("Restore the assigned task branch before continuing")
     if not re.fullmatch(r"[^/]+/" + ticket.ref + r"-.+", branch):
         raise FactoryError(f"Use the assigned <type>/{ticket.ref}-<slug> branch")
-    if not state.get("worktree"):
-        ticket.update(worktree=str(work), branch=branch, ready=True)
-    return work
+    return work, branch
 
 
 def start_run(argv, work, env, log, timeout, locks, stop_request):
@@ -285,9 +283,8 @@ def run_task(pipeline, tasks, ticket, timeout, locks, stop_request):
         if ticket.stage() not in (BLOCKED, DONE, "cancelled", "needs-owner"):
             raise FactoryError(f"Unknown saved stage: {ticket.stage()}")
         return None
-    work = place(pipeline, ticket)
+    work, branch = place(pipeline, ticket)
     state = ticket.state()
-    branch = state["branch"]
     if task["name"] in ("verify", "deliver") and not Path(state.get("implementation_report") or "").is_file():
         # Old runs only had shared notes. Collect a fresh review before trusting that handoff.
         ticket.set_stage("ready")
@@ -336,11 +333,7 @@ def run_task(pipeline, tasks, ticket, timeout, locks, stop_request):
         ticket.update(running=running)
         started = time.monotonic()
         try:
-            try:
-                code = start_run(argv, work, env, log, limit, locks, stop_request)
-            except Stopped:
-                ticket.journal(task=task["name"], attempt=attempt, stopped=True, session=session_id(log), log=log.name)
-                raise
+            code = start_run(argv, work, env, log, limit, locks, stop_request)
             ticket.update(running=running | {"checking": True})
             blocker = attempt_dir / "blocker.txt"
             if blocker.is_file():
@@ -359,6 +352,9 @@ def run_task(pipeline, tasks, ticket, timeout, locks, stop_request):
                 exit_code = start_run(["/bin/sh", "-c", task["check"]], work, env, check_log, remaining, locks, stop_request)
                 check = subprocess.CompletedProcess([], exit_code, check_log.read_text(errors="replace"),
                                                     check_log.with_suffix(".stderr").read_text(errors="replace"))
+        except Stopped:
+            ticket.journal(task=task["name"], attempt=attempt, stopped=True, session=session_id(log), log=log.name)
+            raise
         finally:
             ticket.update(running=None)
         output = (check.stdout + check.stderr).strip()
@@ -410,20 +406,25 @@ def lead(pipeline, tasks, ticket, args):
         stack.enter_context(held)
         run_id = uuid.uuid4().hex
         stop_request = ticket.folder / ("stop-" + run_id)
-        ticket.update(run_id=run_id, pid=os.getpid(), running=None)
+        ticket.update(run_id=run_id, pid=os.getpid(), running=None, last_exit=None, note=None)
+        exit_code = 1
         try:
             current = ticket.stage()
             if args.stage and not (args.stage == "rework" and current == "needs-owner"):
                 raise FactoryError("Rework starts from a draft waiting for the owner")
             if current in (DONE, "cancelled", "needs-owner") and not args.stage:
-                return 0
-            work = place(pipeline, ticket)
+                exit_code = 0
+                return exit_code
+            work, _ = place(pipeline, ticket)
             gitdir = Path(git(work, "rev-parse", "--absolute-git-dir").stdout.strip())
             lease = stack.enter_context((gitdir / "run-pipeline.lock").open("a"))
             try:
                 fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except BlockingIOError:
                 raise FactoryError("Another pipeline owns this worktree") from None
+            work, branch = place(pipeline, ticket)
+            if not ticket.state().get("worktree"):
+                ticket.update(worktree=str(work), branch=branch, ready=True)
             if "spec" not in ticket.state():
                 detected = is_spec(work, ticket.ref)
                 if args.spec and not detected:
@@ -448,14 +449,19 @@ def lead(pipeline, tasks, ticket, args):
                 result = run_task(pipeline, tasks, ticket, args.timeout,
                                   (held.fileno(), lease.fileno()), stop_request)
                 if result is None:
-                    return 2 if ticket.stage() == BLOCKED else 0
+                    exit_code = 2 if ticket.stage() == BLOCKED else 0
+                    return exit_code
                 print(f"{ticket.ref}: {result}", flush=True)
             raise Stopped()
+        except Stopped:
+            exit_code = 130
+            ticket.update(note="Run stopped before completion")
+            raise
         except (FactoryError, OSError, ValueError, subprocess.SubprocessError) as error:
             ticket.update(note=str(error))
             raise
         finally:
-            ticket.update(pid=None, running=None, run_id=None)
+            ticket.update(pid=None, running=None, run_id=None, last_exit=exit_code)
             stop_request.unlink(missing_ok=True)
 
 
@@ -477,6 +483,14 @@ def finish(ticket, deferred=None, cancel=False):
                 issue = host("issue view", ticket.ref, "--json", "state,stateReason", cwd=ticket.project)
                 if (issue["state"], issue["stateReason"]) != ("CLOSED", "NOT_PLANNED"):
                     raise FactoryError("Cancellation requires a GitHub issue closed as not planned")
+                saved_pr = state.get("pr")
+                if saved_pr:
+                    recorded = host("pr view", str(saved_pr["number"]), "--json", "state", cwd=ticket.project)
+                    if recorded["state"] != "CLOSED":
+                        raise FactoryError("Cancellation requires the recorded PR to be closed without merging")
+                elif branch and host("pr list", "--head", branch, "--state", "merged", "--limit", "1",
+                                     "--json", "number", cwd=ticket.project):
+                    raise FactoryError("The task branch already has a merged PR")
                 if branch and host("pr list", "--head", branch, "--state", "open", "--json", "number",
                                    cwd=ticket.project):
                     raise FactoryError("Close the task PR before finishing cancellation")
@@ -490,7 +504,8 @@ def finish(ticket, deferred=None, cancel=False):
             branch and git(ticket.project, "show-ref", "--verify", "--quiet", "refs/heads/" + branch).returncode == 0)
         reason = (deferred or state.get("cleanup_pending") or "worktree or local branch remains") if remains else deferred
         ticket.update(stage=final_stage, outcome=final_stage, worktree=work if reason else None,
-                      branch=branch if reason else None, cleanup_pending=reason, blocked_at=None, note=None)
+                      branch=branch if reason else None, cleanup_pending=reason, blocked_at=None, note=None, last_exit=0,
+                      pid=None, run_id=None, running=None)
     finally:
         held.close()
 
@@ -545,6 +560,8 @@ def status_line(ticket):
             parts.append(f"session {last['session']}")
     if state.get("worktree"):
         parts.append(f"in {state['worktree']} on {state.get('branch')}")
+    if not active and state.get("run_id"):
+        parts.append("interrupted before recording exit")
     if state.get("note"):
         parts.append(state["note"])
     if state.get("pr"):
@@ -611,7 +628,12 @@ def main(argv=None):
                 time.sleep(2)
             report(ticket)
             print(status_line(ticket))
-            return 2 if ticket.stage() == BLOCKED else 0
+            if ticket.running():
+                return 0
+            state = ticket.state()
+            if state.get("run_id"):
+                return 130
+            return state.get("last_exit") or (2 if ticket.stage() == BLOCKED else 0)
         if args.detach:
             if ticket and ticket.running():
                 raise FactoryError(f"{ticket.name} is already running")

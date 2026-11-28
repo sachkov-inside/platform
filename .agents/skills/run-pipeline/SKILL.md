@@ -21,7 +21,7 @@ Call it by its path with Python 3.11 or newer, from the project root.
 
 ## Findings outside the ticket
 
-A defect or gap that you or a run found, and that the ticket's acceptance criteria do not cover, belongs in the issue tracker, not only in the chat. Tell the owner what you found, then file each one the way the tracker settings say, with how it was found and how to reproduce it, and give the links. Fix it within this ticket only when the owner says so: append the owner’s decision to handoff.md. Resume the blocked stage with `run <ticket>` if there is no PR yet. With a PR, take the change through rework.
+A defect or gap that you or a run found, and that the ticket's acceptance criteria do not cover, belongs in the issue tracker, not only in the chat. Tell the owner what you found, then file each one the way the tracker settings say, with how it was found and how to reproduce it, and give the links. Fix it within this ticket only when the owner says so: append the owner’s decision to handoff.md. Resume a blocked stage with `run <ticket>`, including when a draft already exists. Use rework for owner feedback on a result in needs-owner.
 
 ## Report
 
