@@ -7,10 +7,10 @@
 без явного состава и прекращение участия в чате по окончании права ниже не действуют.
 
 Исходный статус: предложение к согласованию.
-[Продуктовая модель](../product/subscription-billing-v1.md) уже согласована; этот документ
+[Продуктовая модель](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/subscription-billing-v1.md) уже согласована; этот документ
 определяет технические обязанности приложений и переход. Он не объявляет новый billing работающим.
 Точные wire schemas и corpus поставляются отдельными задачами приложений из
-[плана реализации](../specifications/subscription-billing-delivery-v1.md).
+[плана реализации](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/subscription-billing-delivery-v1.md).
 
 ## Что меняется
 
@@ -48,7 +48,7 @@ Platform отвечает за оплаченный период и все ос�
 состояние отзыва, источник решения и audit trail. Конкретная схема принадлежит Platform. По решению Workspace #156 область включает библиотеку,
 выбранное руководство, сопровождение и общий чат; срок отдельного права не обязан совпадать с
 периодом списания. Текущую продуктовую границу определяет
-[модель подписки](../product/subscription-billing-v1.md); product-scoped proof в #407 выполняется
+[модель подписки](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/subscription-billing-v1.md); product-scoped proof в #407 выполняется
 через контролируемую ручную/API-выдачу, без разового checkout.
 
 - Paid: подтверждённый оплаченный период подписки. Только подтверждённый результат оплаты
@@ -136,7 +136,7 @@ Platform с симметричной Telegram specification. До их прин�
 
 Основной внешний канал — email, Telegram — дополнительный. Telegram sign-in не доказывает
 наличие email; fingerprint не является адресом для отправки. Purchase requires a valid Order Email without a confirmation code.
-The [#1401 product policy](../product/subscription-billing-v1.md#purchase-email--1401) owns receipt snapshots, confirmed-contact precedence and renewal fallback.
+The [#1401 product policy](../runbooks/billing-contact.md#адрес-для-чека-и-служебных-писем) owns receipt snapshots, confirmed-contact precedence and renewal fallback.
 Matching an email never changes the purchasing Account or transfers its history.
 
 Напоминание за три дня, успех, отказ, отмена, окончание и результат возврата создаются из
@@ -199,7 +199,7 @@ real PostgreSQL concurrency checks и негативные межмодульн�
 ## Основание и границы проверки
 
 - Workspace product model: main `3acdb1a2e7f6286afcd63663a9e9804bae8331fa`, #128 / PR #134.
-- [Research #341](https://github.com/sachkov-inside/platform/blob/main/docs/research/issue-341-tbank-subscriptions.md)
+- [Research #341](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-341-tbank-subscriptions.md)
   и PR #346 — источник банковских/Tribute неизвестных и сценариев; не подтверждение терминала.
 - Platform `dc91c62774b593c685e4f4bf4a17a4260b550529`: Membership resolution использует bounded
   evidence; `VerifiedTelegramAccountSignIn` не содержит verified email; communications v1 остаётся
@@ -212,6 +212,6 @@ real PostgreSQL concurrency checks и негативные межмодульн�
 
 ## Уточнение уведомлений от 2026-09-08
 
-[Общая система Notifications](../history/workspace/specifications/notifications-v1.md) заменяет billing-only
+[Общая система Notifications](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/history/workspace/specifications/notifications-v1.md) заменяет billing-only
 notification transport. Она использует RabbitMQ и обслуживает также новые материалы.
 Community entitlement, проверка права перед join/revoke и evidence v1 остаются отдельными.

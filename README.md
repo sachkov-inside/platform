@@ -8,7 +8,7 @@ transition: Telegram has not yet been imported into this workspace.
 
 - [sachkov.dev product brief](docs/product/README.md): common product scope and links to access/payment rules;
 - [legal index](docs/legal/README.md): document versions and accepted status;
-- [migration map](docs/migrations/958-shared-documents.md): disposition and provenance of all 97 source files.
+- [migration map](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/migrations/958-shared-documents.md): disposition and provenance of all 97 source files.
 
 - [`docs/product/platform-mvp-brief.md`](docs/product/platform-mvp-brief.md): canonical product scope;
 - [`docs/specifications/platform-v1.md`](docs/specifications/platform-v1.md): modules, logical model,

@@ -9,6 +9,18 @@ Sign-in Email и не заменяет неизменяемый Order Email ко
 Открытый адрес возвращается только собственному authenticated Account. В логах нет email, кодов,
 SMTP credentials или accepted document payload. Сохранённые evidence доступны по собственному ID.
 
+## Адрес для чека и служебных писем
+
+Первый чек получает адрес, сохранённый в заказе. Покупатель может отредактировать подставленный
+адрес аккаунта перед оплатой. Покупка и права остаются у оплатившего аккаунта независимо от
+владельца адреса. Для расчёта цены адрес и согласия не требуются.
+
+Служебное письмо получает текущий подтверждённый платёжный контакт, при его отсутствии получателем
+становится адрес соответствующего заказа. Для сверки прежних продлений и доплат резервным адресом
+служит адрес первоначальной покупки. Последующее подтверждение контакта меняет адрес будущих
+писем и последующих чеков. Ранее выданные чеки и принадлежность покупки сохраняются.
+Для маркетинговых писем и анонсов материалов действуют отдельные правила подтверждения и согласия.
+
 ## Конфигурация
 
 Весь набор опционален: при его отсутствии подтверждение выключено. Частичная конфигурация ошибочна.
@@ -40,7 +52,7 @@ SMTP acceptance не доказывает получение письма. Timeo
 Without one, purchase messages resolve the encrypted order snapshot through BillingPayments (#1401).
 The bank envelope key must remain available for reading these order addresses after restart.
 Notifications records the recipient reference/version and checks it before provider I/O; it never reads another module's SQL schema.
-The [purchase email policy](../product/subscription-billing-v1.md#purchase-email--1401) owns renewal fallback and later confirmation.
+
 
 ## Локальное доказательство
 

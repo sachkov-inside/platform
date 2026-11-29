@@ -1379,7 +1379,7 @@ Consent acceptance requires an authenticated Account and exact legal editions, i
 
 ## Checkout email without a code — #1401
 
-The [product policy](../product/subscription-billing-v1.md#purchase-email--1401) applies to every payment mode.
+The [product policy](../runbooks/billing-contact.md#адрес-для-чека-и-служебных-писем) applies to every payment mode.
 The purchase command validates, trims and lowercases `email`, with a maximum of 254 characters.
 Invalid input fails before bank I/O; the web form shows a field error and focuses the email input.
 The BFF prefills the editable field from the authenticated token's `inside_verified_email` presentation claim when available.

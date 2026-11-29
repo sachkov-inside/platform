@@ -3,7 +3,7 @@
 Статус: переход применён 21.10.2026 по принятому владельцем HIGH результату
 `26cfc44324729be14b646998965412e4c04112ad`, merge queue commit
 `43959034c405975627989b38cca0dcf2034fcd50` ([#1634](https://github.com/sachkov-inside/platform/pull/1634)).
-[Production receipt](../evidence/issue-1627/production-transition-2026-10-21.json) фиксирует
+[Production receipt](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1627/production-transition-2026-10-21.json) фиксирует
 97 успешных восстановлений, включая все 88 копий T0 и 5 проверок PITR, очистку и фактическое
 переключение systemd backup на repo2. Три таймера активны, WAL поступает в оба repository.
 Два окна заняли 98,5 и 92,5 секунды, суммарно 191 секунду. Первое завершилось безопасным
@@ -46,13 +46,13 @@ Initializer имеет только repo2 env/config и read-only data mount. П
 
 Read-only наблюдения 21.10.2026:
 
-- [Inventory](../evidence/issue-1627/repository-inventory-2026-10-21.json): 88 labels, 4 full,
+- [Inventory](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1627/repository-inventory-2026-10-21.json): 88 labels, 4 full,
   9 diff, 75 incr на 08:03 UTC. От `20261011-010316F` до
   `20261021-051241F_20261021-080240I`. Это не снимок T0 и не доказательство непрерывности WAL.
-- [Provider metadata](../evidence/issue-1627/storage-metadata-2026-10-21.json): lifecycle
+- [Provider metadata](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1627/storage-metadata-2026-10-21.json): lifecycle
   отсутствует по HTTP 404 + `NoSuchLifecycleConfiguration`; versioning не настроен;
   новый prefix пуст на момент наблюдения. Класс одного выбранного объекта STANDARD, не всех объектов.
-- [Host metadata](../evidence/issue-1627/host-metadata-2026-10-21.json): 38 157 750 272 bytes
+- [Host metadata](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1627/host-metadata-2026-10-21.json): 38 157 750 272 bytes
   свободны; размеры трёх БД 106 534 591 / 37 893 823 / 120 493 759 bytes.
   Production image остаётся `sha256:e8c0c4e0acd81074186c2bc85dec272d820dae2a7cb55827ebd0d3f404e764a5`.
 - Read-only `repo-ls --recurse --output=json` 08:03 UTC дал 1679 backup объектов,

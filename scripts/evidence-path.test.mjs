@@ -20,7 +20,7 @@ test("an explicit update writes only into the folder of its own issue", () => {
   const environment = { UPDATE_EVIDENCE: "issue-529" };
   assert.match(
     evidenceDirectory("issue-529", environment),
-    /docs\/evidence\/issue-529$/u,
+    /\.evidence\/issue-529$/u,
   );
   // Прогон снимает и соседние сценарии: их свидетельства по-прежнему уходят в артефакты.
   assert.match(
@@ -38,7 +38,7 @@ test("a snapshot keeps its file name under the directory the rule chose", () => 
     evidencePath("issue-49", "landing-desktop.png", {
       UPDATE_EVIDENCE: "issue-49",
     }),
-    /docs\/evidence\/issue-49\/landing-desktop\.png$/u,
+    /\.evidence\/issue-49\/landing-desktop\.png$/u,
   );
   assert.match(
     evidencePath("issue-49", "landing-desktop.png", {}),

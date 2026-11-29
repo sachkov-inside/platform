@@ -4,7 +4,7 @@
  * Production visual gate #1719 in Storybook: the key page stories of the whole admin specification
  * #1717 (Overview, product Overview tab and editor tabs, people, person card, payments, Materials,
  * submissions) and the MetricCard and TrendChart modules at 390 and 1440 px. Run after
- * `pnpm build:storybook`; `UPDATE_EVIDENCE=issue-1719` writes into `docs/evidence/issue-1719`. The checks and capture live in
+ * `pnpm build:storybook`; `UPDATE_EVIDENCE=issue-1719` writes into `.evidence/issue-1719`. The checks and capture live in
  * `storybook-evidence.mjs`.
  */
 import { captureStorybookEvidence } from "./storybook-evidence.mjs";

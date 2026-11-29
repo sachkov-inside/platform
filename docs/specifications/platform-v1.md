@@ -1838,7 +1838,7 @@ choice, неочевидный контекст и реальный trade-off. �
 - [Platform #22: whole-screen concept gate canceled](https://github.com/sachkov-inside/platform/issues/22#issuecomment-5379019538)
 - [Platform #23: standalone component proof canceled](https://github.com/sachkov-inside/platform/issues/23#issuecomment-5379019592)
 - [Platform #40: separate design lane superseded](https://github.com/sachkov-inside/platform/issues/40#issuecomment-5382373045)
-- [Workspace Platform v1 specification](../history/workspace/specifications/platform-v1.md)
+- [Workspace Platform v1 specification](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/history/workspace/specifications/platform-v1.md)
 - [Workspace #39: current publishing audit decisions](https://github.com/sachkov-inside/workspace/issues/39)
 - [Workspace #41: Telegram Membership boundary](https://github.com/sachkov-inside/workspace/issues/41)
 - [Workspace #42: Kinescope lifecycle](https://github.com/sachkov-inside/workspace/issues/42)

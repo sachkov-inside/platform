@@ -16,7 +16,7 @@ Mode: Operate. A signed-in Account owner completes first-entry naming, edits or 
 Temporary direction: **Two sides of profile**, selected by delegated fallback after both decision channels returned no answer. It is not owner-approved. Decision comp: `.impeccable/mocks/decision/mirror-seam.png`.
 
 Finish verdict: `ship`; `material_fixes: []`. Production desktop/mobile evidence lives in
-`docs/evidence/issue-51/`. Owner production visual GO is still pending, so Mirror seam is a
+[`docs/evidence/issue-51/`](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-51). Owner production visual GO is still pending, so Mirror seam is a
 candidate pattern backed by evidence, not a globally approved mandate. Asset production returned
 `produce: []` and `direct: []`; no raster ships.
 Owner visual acceptance and removal of the temporary #51 interface marker are tracked in #155.

@@ -169,7 +169,7 @@ runtime bundle, включая прежние архивы без собстве
 ## Payment contour
 
 Настройки терминала приходят одним `TBANK_CONFIG_JSON`; схема — `apps/backend/src/config/tbank-config.ts`,
-проверенные факты терминала — [issue-402](../verification/issue-402-tbank-terminal-capability.md).
+проверенные факты терминала приведены в [issue-402](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/issue-402-tbank-terminal-capability.md).
 Одинаковое значение задаётся в `api.env`, `mcp.env`, `billing-worker.env` и `notifications-worker.env`.
 Воркер уведомлений использует `bindingEncryptionKey`, чтобы прочитать email покупки, когда отдельный
 подтверждённый контакт отсутствует. При смене терминала пересоздайте все четыре процесса с образами
@@ -218,7 +218,7 @@ URLs и принятые суммы вычисляются из текущего
 
 ### Подготовка разовой покупки курса
 
-Условия и принятые цены курса принадлежат [модели доступа](../product/access-model.md#срок-прав-задаёт-предложение).
+Условия и принятые цены курса принадлежат [модели доступа](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/access-model.md#срок-прав-задаёт-предложение).
 Пакет настройки задаёт отдельный Offer курса и `PaymentOption` с `mode: one_time`.
 Существующий тариф «Подписка Inside» для этого не меняйте. Настройка не включает публичную продажу.
 
@@ -674,7 +674,7 @@ gh issue create --label needs-triage \
 ## VPS resources
 
 Оценка сделана по данным репозитория, к серверу не обращались. Production-сервер: 2 CPU и 3910 MiB
-RAM; при замере [#355](../verification/production-release-355.md) до сборки кандидата было доступно
+RAM; при замере [#355](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/production-release-355.md) до сборки кандидата было доступно
 2061 MiB.
 
 Память процессов снята `pnpm compose:production:smoke` 15.09.2026 сразу после readiness: пустая база,

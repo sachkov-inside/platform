@@ -12,7 +12,7 @@
 Приложения, PostgreSQL, Logto и RabbitMQ размещены в Amsterdam. Файлы и резервные
 копии используют Yandex Object Storage в `ru-central1`, почта использует Yandex Cloud
 Postbox. Источники, состав данных и ограничения проверки приведены в
-[исследовании](../research/issue-1599-personal-data-route-and-actions.md).
+[исследовании](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-1599-personal-data-route-and-actions.md).
 Текущее поручение сохраняет один зарубежный сервер и не включает подачу или изменение
 уведомлений Роскомнадзору. Эти меры не подтверждают соблюдение требования локализации.
 

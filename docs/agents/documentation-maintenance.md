@@ -12,7 +12,7 @@ Agent Kit copies change only through [AGENT-KIT.md](../../.agents/skills/AGENT-K
 
 | Changed fact | Update |
 |---|---|
-| Shared sachkov.dev product scope or commercial/access rules | `docs/product/README.md`, `docs/product/subscription-billing-v1.md` or `docs/product/access-model.md`, whichever owns the changed fact |
+| Shared sachkov.dev product scope or commercial/access rules | [Shared product brief](../product/README.md) for scope, [access model](../product/access-model.md) for purchase and access rules, [ADR 0040](../adr/0040-unified-product-access.md) for their rationale |
 | Platform scope or user-visible application behaviour | `docs/product/platform-mvp-brief.md` and the owning specification when its contract changes |
 | Legal text or edition status | `docs/legal/README.md` and the owning versioned document; a move does not change accepted status |
 | Domain term, meaning, or relationship | `GLOSSARY.md`; keep implementation and history out of the glossary |
