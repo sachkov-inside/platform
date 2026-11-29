@@ -447,7 +447,7 @@ a visual-system rule; ordinary query freshness and explicitly self-refreshing re
 - **Responsive and type:** на 390 px сохраняется порядок сведений из композиции на 1440 px.
   Локальные размеры унаследованы от proof: заголовок 32 px на компьютере, текст отчёта 16 px,
   подписи 12–13 px. Поверхность использует существующие шрифты и токены.
-- **Evidence:** [Storybook и рабочий маршрут](../../docs/evidence/issue-1351/README.md)
+- **Evidence:** [Storybook и рабочий маршрут](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1351/README.md)
   показывают один production-модуль на 390 и 1440 px.
 
 ### Candidate Authoring Workbench

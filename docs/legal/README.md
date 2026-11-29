@@ -36,7 +36,7 @@ Sachkov Inside и Sachkov Dev. Опубликованные редакции н�
 [Platform #412](https://github.com/sachkov-inside/platform/issues/412).
 
 Продавец и контакты взяты по поручению владельца из Education Platform и sachkov-os.
-Коммерческие правила принадлежат [модели подписки и оплаты](../product/subscription-billing-v1.md).
+Действующие правила покупки и выдачи доступа описаны в [модели доступа](../product/access-model.md).
 Этот комплект её не изменяет. Подготовка документов не означает включение продаж: продажа каждого
 предложения включается владельцем отдельно.
 
@@ -75,7 +75,7 @@ Sachkov Inside и Sachkov Dev. Опубликованные редакции н�
 ## Редакция 4 разовой покупки — действует с 24 сентября 2026 года
 
 После введения редакции 3 владелец 15.09.2026 решил, как устроено сопровождение при нескольких
-основаниях и при запрете в чате ([модель доступа](../product/access-model.md#что-входит-в-доступ)).
+основаниях и при запрете в чате ([модель доступа](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/access-model.md#что-входит-в-доступ)).
 Опубликованная редакция 3 не правится, поэтому в
 [Workspace #200](https://github.com/sachkov-inside/workspace/issues/200) подготовлен
 [проект редакции 4](purchase-v4.md): меняются только разделы 2, 4 и 6. Обоснование и порядок
@@ -128,7 +128,7 @@ commit входят в политику v4, а приём сдач в production
 В нём флаг приёма сдач называется `PRODUCT_TASK_SUBMISSIONS_ENABLED`, а схема сдач называется `product_tasks`.
 На исходной точке `43a27aa9` они назывались `GUIDE_TASK_SUBMISSIONS_ENABLED` и `guide_tasks`.
 Приём сдач включён 12.10.2026 после публикации политики и проверки выпуска:
-`PRODUCT_TASK_SUBMISSIONS_ENABLED=true` в API и MCP. [Квитанция выпуска #1356](../evidence/issue-1356/README.md)
+`PRODUCT_TASK_SUBMISSIONS_ENABLED=true` в API и MCP. [Квитанция выпуска #1356](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1356/README.md)
 фиксирует проверку формы, учебного MCP, «Моих сдач» и раздела автора.
 Инструкция удаления ниже требует миграции `0082` из #1065; Root проверяет её применение перед использованием инструкции.
 
@@ -217,7 +217,7 @@ garant.ru. Официальные pravo.gov.ru и consultant.ru 06.10.2026 из 
 
 По историческому [ADR 0033](https://github.com/sachkov-inside/platform/blob/0d60a4da243edd8ba19b92f99394e58586d0b7d9/docs/adr/0033-product-tariff-payment-model.md) прежние участники курса получают
 назначение тарифа курса, а подписчики Tribute — приглашение оплатить подписку
-([модель доступа](../product/access-model.md#что-входит-в-доступ)). [Оферта подписки](subscription-v1.md),
+([модель доступа](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/access-model.md#что-входит-в-доступ)). [Оферта подписки](subscription-v1.md),
 раздел 9, и [условия покупки через Tribute](tribute-v1.md) описывают прежний состав, поэтому к
 переносу участников [#150](https://github.com/sachkov-inside/workspace/issues/150) им нужны новые
 редакции; этим комплектом они не выпускаются. Разбор —
@@ -381,7 +381,7 @@ editions and accepted purchase snapshots remain immutable.
 [архив v4](https://sachkov.dev/legal/privacy/v4) доступны публично.
 Текст v4, его digest и доказательства прежних принятий сохраняются.
 
-[Исследование #1599](../research/issue-1599-personal-data-route-and-actions.md) отделяет
+[Исследование #1599](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-1599-personal-data-route-and-actions.md) отделяет
 факты от нерешённых требований. Уточнение политики и техническое сокращение журналов
 не устраняют вопрос локализации. Владелец поручил сохранить один зарубежный сервер
 и исключил подачу и изменение уведомлений Роскомнадзору из текущей работы.

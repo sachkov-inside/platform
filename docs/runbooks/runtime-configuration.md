@@ -314,7 +314,7 @@ replacing the root without updating this runbook fails the build.
 The pinned root was compared with the chain the bank serves and matches: SHA-256
 `D2:6D:2D:02:31:B7:C3:9F:92:CC:73:85:12:BA:54:10:35:19:E4:40:5D:68:B5:BD:70:3E:97:88:CA:8E:CF:31`.
 Verified terminal and cash-register capabilities are recorded in
-[issue-402 terminal capability](../verification/issue-402-tbank-terminal-capability.md).
+[issue-402 terminal capability](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/issue-402-tbank-terminal-capability.md).
 
 ## Retired commerce configuration
 

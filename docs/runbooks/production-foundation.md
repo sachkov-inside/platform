@@ -269,7 +269,7 @@ reload. Не перезапускайте Logto, Platform или PostgreSQL ра
 В #399 Ubuntu Caddy `2.6.2-14` заменена официальной `2.11.4`. Старый пакет сочетал
 старую Caddy с новой quic-go без согласованного закрытия listener после reload.
 Первичный разбор — [#397](https://github.com/sachkov-inside/platform/issues/397),
-проверка установленной версии — [отчёт #399](../research/issue-399-caddy-upgrade.md).
+проверку установленной версии описывает [отчёт #399](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-399-caddy-upgrade.md).
 Итоговый публичный baseline — `h1 h2 h3`: после проверки исправленной сборки
 владелец выбрал доступность HTTP/3 на обоих доменах с сохранением TCP-протоколов.
 Проверенный VPN-маршрут не устанавливает QUIC-соединение, но H2 fallback работает.

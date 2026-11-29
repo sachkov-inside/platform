@@ -25,7 +25,7 @@
    и обязательный receipt `telemetry-resource-budget` исключены из текущего preflight v3.
    Функциональные telemetry tests остаются частью application coverage.
    `pnpm telemetry:measure` сохранён как ручная диагностика; его результат не является условием выпуска.
-   [Cloud-проверка 11 октября](../verification/web-telemetry-707.md#cloud-verification--11-october-2026)
+   [Cloud-проверка 11 октября](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/web-telemetry-707.md#cloud-verification--11-october-2026)
    не прошла лимит p75. Исключение измерения не исправляет исторический failure #1386.
 
    Исторические receipts v1/v2 сохраняют прежнюю проверку telemetry budget, включая ограниченное

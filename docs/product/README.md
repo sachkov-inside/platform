@@ -17,7 +17,7 @@
 по решению владельца от 23.10.2026: получение конкретного продукта целиком и бессрочно,
 без тарифов и подписок. ADR 0033 и прежние коммерческие модели сохраняют историю решений.
 
-[Модель подписки и оплаты](subscription-billing-v1.md) сохраняет исторические правила #128.
+[Модель подписки и оплаты](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/subscription-billing-v1.md) сохраняет исторические правила #128.
 Их части о подписках, тарифах и автоматическом отзыве по возврату заменены текущим решением;
 оставшиеся вопросы разовой продажи разбираются в карте доменной модели.
 
@@ -105,8 +105,7 @@ sachkov.dev не рассчитан на человека, которому сн
 
 ## Что входит в Membership
 
-Ниже описаны составляющие продукта. Что из них открывает покупка продукта или назначенный
-тариф, определяет [модель доступа](access-model.md).
+Ниже описаны составляющие продукта. Что открывает покупка или выдача продукта, определяет [модель доступа](access-model.md).
 
 ### Инженерная библиотека
 
@@ -165,8 +164,8 @@ Build-series остаётся флагманской линией, но не в�
 
 Исходное Telegram-first launch-решение сохраняется как история: в нём подписка открывалась
 текущей аудитории в одном закрытом Telegram-пространстве. Текущая рамка другая: материалы и
-навигация живут на Platform, публично продаётся разовая покупка продукта, публичная продажа
-подписки выключена, а Telegram отвечает за общий чат, активацию и анонсы
+навигация живут на Platform, продукт можно купить разово по [действующим условиям](access-model.md#прямая-продажа-продукта),
+а Telegram отвечает за общий чат, активацию и анонсы
 ([#178](https://github.com/sachkov-inside/workspace/issues/178),
 [#180](https://github.com/sachkov-inside/workspace/issues/180)). Подготовка платформы к релизу
 ведётся в [#183](https://github.com/sachkov-inside/workspace/issues/183); наполнение продукта и
@@ -253,8 +252,8 @@ production-инциденты внутрь материалов не попад�
 - финальный logo, palette, typography, illustration style и design system;
 - композиция лендинга и финальный marketing copy;
 - финальная one-sentence promise и CTA;
-- публичные названия и окончательные цены запуска; выбранные правила оплаты и скидок принадлежат
-  [модели подписки](subscription-billing-v1.md);
+- публичные названия и окончательные цены запуска; действующие правила покупки определяет
+  [модель доступа](access-model.md#прямая-продажа-продукта);
 - гарантированная cadence материалов, эфиров или разборов;
 - готовность и настройки выбранного Т-Бизнес, перенос с Tribute и прекращение старого bridge;
   это проверяется отдельно от продуктового решения о новом billing;
@@ -264,7 +263,7 @@ production-инциденты внутрь материалов не попад�
 Существующая pixel-art пара Telegram-аватаров является рабочим launch-направлением, а не
 утверждённым brand book и не ограничивает отдельную работу над визуальным стилем.
 
-## Вопросы коммерческого запуска
+## Исходный план коммерческого запуска
 
 Этот перечень сохраняет границы исходного launch-плана. Актуальный статус решений проверяется
 в owning issues; он не означает, что реализация Platform или её дизайн ещё не начаты.
@@ -273,7 +272,7 @@ production-инциденты внутрь материалов не попад�
 2. Выбрать главное действие посетителя и честную формулировку CTA.
 3. Зафиксировать точный kickoff pack и границу готовности каждого материала.
 4. Утвердить charter и первые milestones build-series.
-5. Подготовить публичные названия и цены по [согласованной модели](subscription-billing-v1.md)
+5. Подготовить публичные названия и цены по [согласованной модели](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/subscription-billing-v1.md)
    и подтвердить реальный provider lifecycle.
 6. Зафиксировать Telegram operating contract: onboarding, roles, moderation, support boundary,
    cancellation/removal и fallback.
@@ -282,7 +281,7 @@ production-инциденты внутрь материалов не попад�
 
 ## Источники решений
 
-- [Модель подписки и оплаты](subscription-billing-v1.md), Workspace
+- [Модель подписки и оплаты](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/subscription-billing-v1.md), Workspace
   [#128](https://github.com/sachkov-inside/workspace/issues/128) — согласованные правила нового
   billing от 2026-09-07.
 - [Модель доступа к контенту](access-model.md), Workspace
@@ -294,7 +293,7 @@ production-инциденты внутрь материалов не попад�
   — продуктовая граница и текущий application scope.
 - GitHub task [#10](https://github.com/sachkov-inside/workspace/issues/10) — owner decisions
   2026-08-15 и acceptance этого master-документа.
-- [Production Workshop specification](../history/workspace/specifications/production-workshop-v1.md), Workspace
+- [Production Workshop specification](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/history/workspace/specifications/production-workshop-v1.md), Workspace
   [#98](https://github.com/sachkov-inside/workspace/issues/98) и
   [#108](https://github.com/sachkov-inside/workspace/issues/108) — эволюция Workshop от
   case-first фундамента к Tracks и Laboratories; направление отложено решением в #111.
@@ -312,7 +311,7 @@ documents.
 
 ## Подготовка собственной оплаты
 
-[План поставки подписки](../specifications/subscription-billing-delivery-v1.md) — история
+[План поставки подписки](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/subscription-billing-delivery-v1.md) сохранился в истории
 Workspace #147: он связывал прежнюю продуктовую модель с задачами Platform, Telegram, юридических
 документов и миграции.
 Прежний [общий контракт доступа](../contracts/subscription-access-v1.md) из Workspace #147

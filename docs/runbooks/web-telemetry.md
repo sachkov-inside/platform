@@ -108,7 +108,7 @@ measurement. This measures reads after maintenance, not a production latency gua
 concurrent writes.
 The command checks the 600 MB budget, p75 query time and daily cleanup
 budget, and removes its database in `finally`. The final Issue/PR records measured values and
-machine conditions. The [resource proof](../verification/web-telemetry-707.md) records the accepted
+machine conditions. The [resource proof](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/web-telemetry-707.md) records the accepted
 corpus, all 32 cycles, timings and API memory method.
 
 Migration `0087_web_telemetry` adds its own schema; `0088_web_telemetry_percentile_index` derives

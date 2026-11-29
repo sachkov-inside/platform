@@ -169,7 +169,7 @@ lets a registered application opt into the dynamic-app compatibility that adds `
 public client uses it, so every MCP agent receives a refresh token. The image build runs the
 patch's Jest test with the issue #116 test.
 
-Fork revision `inside.6` keeps the Telegram action slot centered with Flexbox. Safari can paint only fragments of a newly inserted button in the former Grid slot; the native-browser reproduction and before/after evidence are in [#391 verification](../../../docs/verification/telegram-button-391.md). The button dimensions, loading animation and interaction stay unchanged.
+Fork revision `inside.6` keeps the Telegram action slot centered with Flexbox. Safari can paint only fragments of a newly inserted button in the former Grid slot; the native-browser reproduction and before/after evidence are in [#391 verification](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/telegram-button-391.md). The button dimensions, loading animation and interaction stay unchanged.
 
 Fork revision `inside.5` bounds each browser status request to eight seconds and retries interrupted loading; Chromium and narrow WebKit exercise the same presentation. The timeout includes response-body reading.
 
@@ -226,7 +226,7 @@ Account response; it never opens Account access. Recognizing the provider's real
 error as a guest session is tracked separately in [#1005](https://github.com/sachkov-inside/platform/issues/1005).
 The proof starts MCP on port 3502 and provisions its public client through the production learner-access module. The source findings,
 proof matrix and known limits are recorded in
-[`docs/research/issue-116-logto-throttling-proof.md`](../../../docs/research/issue-116-logto-throttling-proof.md).
+[`docs/research/issue-116-logto-throttling-proof.md`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-116-logto-throttling-proof.md).
 
 The fork is not declared production-ready by this proof. DNS/TLS, credential custody, monitoring,
 backup/restore, email deliverability, provider timeout ambiguity and release operations remain

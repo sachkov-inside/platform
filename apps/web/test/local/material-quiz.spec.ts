@@ -137,7 +137,7 @@ test("imported Reader quiz supports keyboard, all explanations, anchors and edit
     await screenshotWholePage(page, {
       animations: "disabled",
       path: resolve(
-        "../../docs/evidence/issue-1283",
+        "../../.evidence/issue-1283",
         `live-${testInfo.project.name}.png`,
       ),
     });

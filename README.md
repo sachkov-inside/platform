@@ -3,12 +3,12 @@ sachkov.dev membership platform
 
 ## Product and application contract
 
-Platform now owns shared sachkov.dev documents. [The repository map](REPOSITORIES.md) records the
-transition: Telegram has not yet been imported into this workspace.
+Platform owns Membership, the Telegram application and the shared sachkov.dev documents.
+[The repository map](REPOSITORIES.md) records ownership and the history of the import.
 
 - [sachkov.dev product brief](docs/product/README.md): common product scope and links to access/payment rules;
 - [legal index](docs/legal/README.md): document versions and accepted status;
-- [migration map](docs/migrations/958-shared-documents.md): disposition and provenance of all 97 source files.
+- [migration map](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/migrations/958-shared-documents.md): disposition and provenance of all 97 source files.
 
 - [`docs/product/platform-mvp-brief.md`](docs/product/platform-mvp-brief.md): canonical product scope;
 - [`docs/specifications/platform-v1.md`](docs/specifications/platform-v1.md): modules, logical model,
@@ -17,11 +17,12 @@ transition: Telegram has not yet been imported into this workspace.
 
 ## Architecture
 
-The repository is a pnpm workspace with two applications:
+Application code lives in three workspace directories:
 
 - `apps/web`: Next.js App Router process;
 - `apps/backend`: one NestJS codebase with thin API and MCP entrypoint adapters over shared
-  application modules. A capability-specific worker is added only with its first durable job.
+  application modules;
+- `apps/telegram`: the Telegram application with its own process, database and migrations.
 
 The process-layout decision is recorded in
 [`ADR 0001`](docs/adr/0001-one-backend-multiple-entrypoints.md).

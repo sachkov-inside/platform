@@ -30,5 +30,5 @@ Desktop размещает обложку справа от описания. Mo
 
 Production-owned editor и список представлены в Storybook: `Pages/Authoring/Редактор руководства`.
 Responsive captures и результаты проверок находятся в
-[доказательствах #425](../../../../docs/evidence/issue-425/README.md).
+[доказательствах #425](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-425/README.md).
 Использованы демонстрационные данные; owner visual acceptance и merge остаются отдельными решениями.

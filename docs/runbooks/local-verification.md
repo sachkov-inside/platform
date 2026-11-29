@@ -153,12 +153,11 @@ Update the evidence of your own issue explicitly:
 UPDATE_EVIDENCE=issue-529 pnpm smoke:fullstack
 ```
 
-Only `docs/evidence/issue-529` is written; snapshots of every other scenario in the same run still
+Only `.evidence/issue-529` is written; snapshots of every other scenario in the same run still
 go to the artifacts directory. A misspelled folder fails the run instead of quietly writing nowhere
 you would look. Commit a snapshot only when a run reads it. Evidence for the owner is attached to
 the PR under [PR body](../agents/pr.md#attachments), and
-[human participation](../agents/human-review.md#evidence) owns what counts as evidence; earlier
-committed evidence stays as it is.
+[human participation](../agents/human-review.md#evidence) owns what counts as evidence. Historical [issue evidence](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence) remains accessible by commit and issue folder.
 
 `UPDATE_EVIDENCE` chooses the destination, not whether a snapshot is taken. Some suites still take
 theirs only behind their own switch: `CAPTURE_EVIDENCE=1` for the authoring walkthroughs,

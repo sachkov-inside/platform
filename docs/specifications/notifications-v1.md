@@ -60,7 +60,7 @@ republication после cutover не становится ложной перв
 ещё не начатую command по protocol revision rules, если заголовок/ссылка стали неактуальны.
 Нельзя просто подменить payload ранее поставленной команды или послать новый ID после unknown.
 
-Purchase service email follows the [#1401 recipient policy](../product/subscription-billing-v1.md#purchase-email--1401).
+Purchase service email follows the [#1401 recipient policy](../runbooks/billing-contact.md#адрес-для-чека-и-служебных-писем).
 Order bindings use delivery v2 in the existing email-subscription lane; verified-contact, material and Telegram commands retain delivery v1.
 Both shapes and their shared deadlines, authorization and recovery rules live in the [protocol](../contracts/notifications-v1/protocol.md#order-email-delivery-v2--1401).
 
@@ -155,7 +155,7 @@ Telegram. Команду с устаревшими данными профиля
   Проверены оба продукта продажи, жизненный цикл подписки двух тарифов, права библиотеки и
   отдельного руководства, отличие выдачи права от покупки, разрыв связи канала, отложенный ответ
   канала и независимость лент источников. Разбор видов доказательства —
-  [evidence #438](../evidence/issue-438/README.md). Credentialed доказательство обоих каналов
+  [evidence #438](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-438/README.md). Credentialed доказательство обоих каналов
   остаётся отдельным шагом и требует конкретного разрешения владельца. #413 использует эту приёмку
   для billing DEMO.
 

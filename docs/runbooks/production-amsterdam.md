@@ -4,7 +4,7 @@
 [ADR 0036](../adr/0036-amsterdam-production-placement.md) фиксирует решение о размещении.
 Это один рабочий экземпляр, без GeoDNS, второго пишущего кластера и автоматического failover.
 Соответствие требованиям к персональным данным остаётся открытым вопросом, изложенным в
-[исследовании](../research/issue-1575-ams-personal-data-placement.md) и отдельной задаче
+[исследовании](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-1575-ams-personal-data-placement.md) и отдельной задаче
 [#1599](https://github.com/sachkov-inside/platform/issues/1599). Перенос не обновляет
 принятые политики и не подтверждает наличие необходимых уведомлений.
 
@@ -94,7 +94,7 @@ WATCHDOG_TELEGRAM_RELAY_ADDRESS=
 
 ## Проверки и известное ограничение
 
-[Доказательства](../evidence/issue-1575/ams-migration-2026-10-20.json) объединяют фактические результаты.
+[Доказательства](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/ams-migration-2026-10-20.json) объединяют фактические результаты.
 38 HTTPS-запросов сайта и OIDC с принудительным AMS IP из девяти стран дали 200 и валидный TLS.
 Это доступные сети Globalping, а не все пользовательские VPN. После отключения прежних входов
 проверка через обычный DNS дала 37/38; один узел G-Core Labs в Алматы (AS202422) повторно
@@ -137,7 +137,7 @@ archiver, deployment target и порядок обновления webhook/DNS. 
 
 ## Окончательное отключение прежних входов
 
-[Протокол завершения](../evidence/issue-1575/ams-retirement-2026-10-20.json) дополняет исторический
+[Протокол завершения](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/ams-retirement-2026-10-20.json) дополняет исторический
 протокол переноса. После отключения старых маршрутов GitHub Deploy production для v45 прошёл
 вместе с Production access pass; Deploy Telegram для v21 и External production check тоже прошли.
 Это проверка существующих релизов на новом SSH target, а не выпуск новых образов приложения.

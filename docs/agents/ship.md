@@ -61,7 +61,7 @@ owner sees what merged without him in
 ### Measurement
 
 The conditions change by numbers. A monthly repeat of the measurement in
-[the delivery baseline](../research/issue-2186-delivery-baseline-and-review-experiment.md) reports
+[the delivery baseline](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-2186-delivery-baseline-and-review-experiment.md) reports
 fixes after a merge, PRs whose status called the owner yet merged without his «да», and the
 classifier's result on harmful and harmless edits like those of that report's part B. The owner
 assigns each repeat as its own task.

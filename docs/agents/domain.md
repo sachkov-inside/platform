@@ -10,7 +10,7 @@
   or ADR is not a setup failure: `domain-modeling` creates it when a durable term or a
   hard-to-reverse trade-off is resolved.
 - Repository owners: [the repository map](../../REPOSITORIES.md). Source provenance and history of
-  the shared documents: [the migration map](../migrations/958-shared-documents.md).
+  the shared documents: [the migration map](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/migrations/958-shared-documents.md).
 - For Material/Series authoring or Git preparation handoffs, also read the
   [editorial/publication boundary](../product/platform-mvp-brief.md#контент) and the
   [Series composition contract](../specifications/platform-v1.md#series-step-sequences).

@@ -20,7 +20,7 @@ const liveChecksSchema = z.array(
 );
 type LiveCheck = z.infer<typeof liveChecksSchema>[number];
 
-/** Откуда снимок: флаг, который его включает, и каталог задачи в `docs/evidence`. */
+/** Откуда снимок: флаг, который его включает, и каталог задачи в `.evidence`. */
 export interface AdminEvidenceTarget {
   readonly flag: string;
   readonly issue: `issue-${number}`;
