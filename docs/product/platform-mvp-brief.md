@@ -392,8 +392,7 @@ Platform через API/MCP; импорт не архивирует и не во
    Страница программы показывает сами материалы: главы, порядок, состояния доступа и прогресс.
    Продажа появляется здесь одной кнопкой «Приобрести доступ» и только когда читателю чего-то не
    хватает; цены на программе нет.
-   Страница оплаты несёт цену, состав покупки и само оформление. Она одна на продукт и не
-   зависит от способа оплаты, поэтому будущие подписки и несколько тарифов встают на неё же.
+   Страница оплаты несёт цену, состав покупки и само оформление. У продукта одна страница разовой покупки.
    Автор может сгруппировать основной маршрут в именованные главы с собственным описанием, и
    читатель видит программу продукта по главам. Главы необязательны: плоский продукт
    остаётся допустимым, глава не владеет копиями материалов, а её удаление их не удаляет.
@@ -722,7 +721,7 @@ Platform.
 управляет Telegram-бот. Те же операции доступны владельцу через Platform HTTP и MCP; интерфейс
 страниц остаётся в коде и Storybook до возможного возврата.
 Общая система [Notifications](../specifications/notifications-v1.md) поставляет служебные уведомления
-подписки и новые материалы через email с настройками каналов. Telegram-анонсы новых открытых
+о покупках и новых материалах через email с настройками каналов. Telegram-анонсы новых открытых
 материалов ленты выбирает автор у материала до первой публикации; по умолчанию выбор выключен.
 Анонс доступен только материалу, который автор выложил в ленту.
 Получатели, запускавшие бота, не обязаны связывать Account и могут отказаться через `/stop`.
@@ -877,7 +876,7 @@ production включается после публикации политики
 Мастерская с Tracks, Laboratories и Production Cases снята с плана 16.09.2026 и отменена
 [ADR 0033](https://github.com/sachkov-inside/platform/blob/0d60a4da243edd8ba19b92f99394e58586d0b7d9/docs/adr/0033-product-tariff-payment-model.md): её не будет. Код, оценщик и вид доступа `workshop` удалены в
 [#1063](https://github.com/sachkov-inside/platform/issues/1063).
-[Отменённый контракт](../specifications/workshop-tracks.md) сохраняет принятые границы как историю.
+[Отменённый контракт](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/workshop-tracks.md) сохраняет принятые границы как историю.
 
 Лента главной показывает только материалы, которые автор выложил в неё отметкой «Показывать в
 ленте» ([ADR 0043](../adr/0043-feed-holds-explicitly-placed-materials.md)). Отметка доступна только
@@ -890,9 +889,9 @@ production включается после публикации политики
 
 - [Platform v1 application specification](../specifications/platform-v1.md) владеет modules,
   logical schema, flows, application NFR, production foundation order и ADR inputs.
-- [Workshop Tracks and Laboratories application specification](../specifications/workshop-tracks.md)
+- [Workshop Tracks and Laboratories application specification](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/workshop-tracks.md)
   сохраняет отменённые Track/Laboratory model, access, progress и Kafka slice как историю.
-- [Superseded case-first foundation](../specifications/production-workshop-v1.md) сохраняет ссылки
+- [Superseded case-first foundation](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/production-workshop-v1.md) сохраняет ссылки
   на прежние Workshop/Assignment/evaluator foundations без объявления их текущим
   product contract.
 - [`GLOSSARY.md`](../../GLOSSARY.md) задаёт канонические application terms без implementation
@@ -946,7 +945,7 @@ Reader сохраняет место; любой доступный матери
 Если повторное чтение прогресса отказывает, действие продолжения и текущая отметка исчезают.
 Программа сохраняет место прежней кнопки, поэтому следующие уроки не сдвигаются.
 Переключение раздела открывает его с начала и сбрасывает прежнюю порцию уроков.
-Бесплатность, подписка и ручные отметки показаны отдельно. Гостю предлагается вход для сохранения
+Гостю предлагается вход для сохранения
 прогресса без ограничения бесплатного чтения. Состояния и правила выбора продолжения принадлежат
 [спецификации персонального продолжения](../specifications/personal-home.md).
 

@@ -61,7 +61,7 @@
 [PR #5](https://github.com/sachkov-inside/engineering-content/pull/5).
 
 Эти поставки отражают прежнюю Series-модель. Переход на руководства выполняется по
-[общему плану](guides-delivery-plan.md), полноценный перенос — в
+[общему плану](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/guides-delivery-plan.md). Работа по переносу описана в
 [platform #449](https://github.com/sachkov-inside/platform/issues/449).
 Это не готовый автоматический импорт: проверка переноса остаётся
 [Platform #289](https://github.com/sachkov-inside/platform/issues/289). Текущее состояние реального

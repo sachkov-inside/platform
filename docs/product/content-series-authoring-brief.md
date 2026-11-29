@@ -12,7 +12,7 @@
 Это решение о целевой модели, а не свидетельство выполненной миграции или открытых продаж.
 Исполнение: [общий план #156](https://github.com/sachkov-inside/workspace/issues/156).
 Определения — в [GLOSSARY.md](../../GLOSSARY.md); аудит задач — в
-[плане перехода](guides-delivery-plan.md). Имя этого файла сохранено ради существующих ссылок.
+[плане перехода](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/product/guides-delivery-plan.md). Имя этого файла сохранено ради существующих ссылок.
 
 ## Что получает читатель
 

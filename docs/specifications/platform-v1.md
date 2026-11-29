@@ -44,7 +44,7 @@ application-level NFR, порядком production foundations и ADR inputs. П
 Код, tests и возможные application ADR принадлежат этому repository.
 
 Текущий delivery scope задан [MVP brief](../product/platform-mvp-brief.md): Materials, Products и Product Access. Мастерская (Workshop) отменена [ADR 0033](https://github.com/sachkov-inside/platform/blob/0d60a4da243edd8ba19b92f99394e58586d0b7d9/docs/adr/0033-product-tariff-payment-model.md);
-[Workshop Tracks and Laboratories](workshop-tracks.md) сохраняет её контракт как историю. Код и contracts Мастерской
+[Workshop Tracks and Laboratories](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/workshop-tracks.md) сохраняет её контракт как историю. Код и contracts Мастерской
 удалены в [#1063](https://github.com/sachkov-inside/platform/issues/1063).
 
 Specification синхронизирует принятую cross-repository
