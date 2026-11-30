@@ -238,7 +238,7 @@ expand/migrate/contract и проверяемые commit batches выполня�
 Связи с прежними tickets сохранены в новых задачах для проверки полноты. Новые мелкие tracker
 задачи нужны для настоящих внешних blockers, а не для повторного дробления этого плана.
 
-[Поручение на полную реализацию через implement-spec](../runbooks/domain-model-refactoring-handoff.md)
+[Историческое поручение на полную реализацию через implement-spec](https://github.com/sachkov-inside/platform/blob/f0f5c9cf6f69c236250ba7949a63f74f9e34bffd/docs/runbooks/domain-model-refactoring-handoff.md)
 содержит контекст для принимающего агента: реализовать все пять задач, production code,
 migrations, contracts, UI/бот и tests, собрать integration branch и закончить предусмотренную
 WORKFLOW проверку и доставку. Документы или создание задач не являются результатом реализации.
