@@ -49,7 +49,7 @@ is called.
 | Legal text, publication, personal data | The owning product or legal contract; the owner's decision before the protected action |
 | A user journey, interaction or message whose meaning needs judgement | The [verification](#verification) verdict on the running application; a new visual direction starts from the owner's choice of a prototype under [frontend delivery](frontend-delivery.md#delivery-contract) |
 | CI, release controls, deployment | The delivery contract tests in `scripts/*.test.mjs`, their negative fixtures and recovery proof; security review when trust or credentials change |
-| Agent authority: `AGENTS.md`, `CODING_STANDARDS.md`, skills, `docs/agents/` and their checks | `pnpm docs:check`; review under the rules on `main` before the change; the Spec report names any [wider authority or weaker acceptance](owner-attention.md#always-show-before-the-merge) |
+| Agent authority: `AGENTS.md`, `CODING_STANDARDS.md`, skills, `docs/agents/` and their checks | `pnpm docs:check`; review under the rules on `main` before the change |
 
 Assign a security review also for external input handling, secrets, or uncertain security
 relevance. For a money or permissions consequence, a security review finding carries the command

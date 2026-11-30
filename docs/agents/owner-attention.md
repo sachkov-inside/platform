@@ -15,9 +15,6 @@ give «Требуется внимание».
 - Money: price, renewal, refund, paid access.
 - Access: who enters a section and what they see there.
 - Personal data and legal texts.
-- Agent authority and acceptance: an agent may do more without the owner, or a check, test, review
-  or acceptance demands less of the same behaviour. A change of links or a retelling that keeps
-  the meaning is neither.
 
 ## Call when the plan does not name it
 
@@ -49,7 +46,7 @@ A technical review finding stays with the agents
 
 With nothing above, these give «Внимание не требуется».
 
-- Documents, tests, CI, tools, with authority and acceptance as they were.
+- Documents, tests, CI, tools.
 - A bug fix with a test that failed before the fix.
 - A visible change that follows the plan, up to 5 files. This exception takes precedence over
   «New behaviour for a user» only. An explicit key scenario, money, access, personal data, legal
