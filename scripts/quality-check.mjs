@@ -170,7 +170,7 @@ function agents() {
   z.object({ mcpServers: z.record(z.string(), z.unknown()) }).parse(
     JSON.parse(readFileSync(".mcp.json", "utf8")),
   );
-  console.log("Agent MCP configuration is valid.");
+  console.log(".mcp.json contains an mcpServers object.");
   return 0;
 }
 

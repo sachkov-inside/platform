@@ -1,6 +1,12 @@
+import { realBffSession } from "../support/real-bff-session";
+import { GET } from "../../app/api/account/email/route";
+import { forwardToWeb } from "../support/browser-bff";
 import { expect } from "@playwright/test";
-import { afterAll, test } from "vitest";
-import { createOwnedBrowserFixture } from "../support/owned-browser-fixture";
+import { afterAll, test, vi } from "vitest";
+import {
+  createOwnedBrowserFixture,
+  chromiumPage,
+} from "../support/owned-browser-fixture";
 
 declare global {
   interface Window {
@@ -12,26 +18,38 @@ const fixture = createOwnedBrowserFixture("account-email");
 afterAll(() => fixture.close(), 30_000);
 
 test("an email announcement joins the pending read and refreshes only the mounted cache", async () => {
-  const { browsers, url } = await fixture.start();
-  const chromium = browsers.get("chromium");
-  if (!chromium) throw new Error("Missing Chromium");
-  const page = await chromium.newPage();
+  const started = await fixture.start();
+  const { url } = started;
+  const page = await chromiumPage(started);
   const pending = Promise.withResolvers<undefined>();
   try {
     let reads = 0;
-    await page.route("**/api/account/email", async (route) => {
-      const read = ++reads;
-      if (read === 2) await pending.promise;
-      await route.fulfill({
-        json: {
-          ok: true,
+    const session = await realBffSession("trusted-token", {
+      identityToken: "provider-token",
+    });
+    vi.stubGlobal(
+      "fetch",
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const request = new Request(input, init);
+        if (
+          request.url !==
+            "https://identity.example.test/api/my-account/first-email" ||
+          request.headers.get("authorization") !== "Bearer provider-token"
+        )
+          throw new Error("Unexpected identity request");
+        const read = ++reads;
+        if (read === 2) await pending.promise;
+        return Response.json({
           email:
             read === 2
               ? "attached@example.org"
               : `reader${String(read)}@example.org`,
-        },
-      });
-    });
+        });
+      },
+    );
+    await page.route("**/api/account/email", (route) =>
+      forwardToWeb(route, () => session(GET)),
+    );
     await page.goto(url);
     const next = page.getByRole("button", { name: "Следующий читатель" });
     const announce = page.getByRole("button", {

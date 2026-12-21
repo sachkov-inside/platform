@@ -73,6 +73,12 @@ export interface BrowserFixture {
   readonly browsers: ReadonlyMap<string, Browser>;
 }
 
+export async function chromiumPage({ browsers }: BrowserFixture) {
+  const chromium = browsers.get("chromium");
+  if (!chromium) throw new Error("Missing Chromium");
+  return chromium.newPage();
+}
+
 /** The supervisor owns Vite and browser processes before either API can return a handle. */
 export function createOwnedBrowserFixture(
   name: z.infer<typeof fixtureName>,

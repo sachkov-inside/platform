@@ -55,6 +55,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "browser-engines",
+          server: { deps: { inline: ["@logto/next"] } },
           maxWorkers: 2,
           environment: "node",
           include: ["test/browser-engines/**/*.test.ts"],

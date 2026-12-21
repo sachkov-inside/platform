@@ -131,7 +131,7 @@
       "owner": "useAccessChangeRefresh",
       "kind": "useEffect",
       "fingerprint": "7986e61f66f2b4cbf41acfb6ceb727a46a0a56762391018b2f25d9802ba9ebbe",
-      "reason": "Для привязки открытого маршрута к двум объявлениям биллинга оставить подписку у оболочки. Оба источника после снятия и возврата проверяет постоянная история.",
+      "reason": "Для привязки открытого маршрута к двум объявлениям биллинга оставить подписку у оболочки.",
       "relatedTest": "apps/web/test/e2e/subscription.spec.ts",
       "authority": "A purchase in a second tab refreshes the open page. Remount and enrollment variants were fixture-only."
     },
@@ -142,7 +142,7 @@
       "owner": "useAccessChangeRefresh",
       "kind": "useEffect",
       "fingerprint": "70acaae11d395ccbc0b3bbeebf06a2093f9eb48a816545b5d6fa135f4844ffe7",
-      "reason": "Штатный тест проверяет подписку открытого маршрута только для разрешённого Account, с заменой A на B и потерей known. Счётчик смены аккаунта D05 отделить.",
+      "reason": "Подписка открытого маршрута действует только для известного Account и меняется вместе с ним. Счётчик смены аккаунта вынесен в D05.",
       "relatedTest": "apps/web/test/browser-engines/browser-facts.test.ts",
       "authority": "Cross-tab reading announcements update reading state and Account switching isolates cached bookmarks. Subscription cleanup during unresolved identity was fixture-only."
     },
@@ -695,7 +695,7 @@
       "owner": "useAnnouncedRefresh",
       "kind": "useEffect",
       "fingerprint": "b3ba63e446d209aaf2965cd625185553f12ee340a12a255444c5deb066b6d294",
-      "reason": "Именованный адаптер связывает источник факта с конкретным QueryClient и ключом, принимает null и отдаёт release подписчика. Публичный тест меняет все три входа независимо и снимает активного потребителя.",
+      "reason": "Именованный адаптер связывает источник факта с конкретным QueryClient и ключом, принимает null и отдаёт release подписчика.",
       "relatedTest": "apps/web/test/browser-engines/owner-fact-announcements.test.ts",
       "authority": "An announced write refreshes real query observers across independent caches. Replacing all three hook inputs independently was fixture-only."
     },

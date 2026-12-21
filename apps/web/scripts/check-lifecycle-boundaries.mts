@@ -629,8 +629,8 @@ export function compareInventory(
       isEffectBoundary(row) &&
       ((row.reason ?? "") === "" ||
         (row.status === "retired-proof"
-          ? !row.authority || !row.relatedTest
-          : !row.test))
+          ? (row.authority ?? "") === "" || (row.relatedTest ?? "") === ""
+          : (row.test ?? "") === ""))
     )
       throw new Error(
         "Approved boundary requires a reason and evidence " + row.id,

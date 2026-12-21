@@ -1,7 +1,14 @@
+import { realBffSession } from "../support/real-bff-session";
+import { POST } from "../../app/api/account/billing/quote/route";
+import { interceptBackendHttp } from "../support/backend-http";
+import { forwardToWeb } from "../support/browser-bff";
 import { expect } from "@playwright/test";
 import { afterAll, test } from "vitest";
 import { z } from "zod";
-import { createOwnedBrowserFixture } from "../support/owned-browser-fixture";
+import {
+  createOwnedBrowserFixture,
+  chromiumPage,
+} from "../support/owned-browser-fixture";
 import { savedQuote, supportOffer } from "../fixtures/billing.fixtures";
 
 const quoteInput = z.object({ productId: z.uuid() });
@@ -9,10 +16,9 @@ const fixture = createOwnedBrowserFixture("checkout-selection");
 afterAll(() => fixture.close(), 30_000);
 
 test("a late quote for the previous checkout selection cannot reenable payment", async () => {
-  const { browsers, url } = await fixture.start();
-  const chromium = browsers.get("chromium");
-  if (!chromium) throw new Error("Missing Chromium");
-  const page = await chromium.newPage();
+  const started = await fixture.start();
+  const { url } = started;
+  const page = await chromiumPage(started);
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => {
     pageErrors.push(error.message);
@@ -21,17 +27,22 @@ test("a late quote for the previous checkout selection cannot reenable payment",
   const releaseCurrent = Promise.withResolvers<undefined>();
   try {
     let requests = 0;
-    await page.route("**/api/account/billing/quote", async (route) => {
+    const session = await realBffSession();
+    interceptBackendHttp(async (request) => {
+      if (new URL(request.url).pathname !== "/accounts/current/billing/quote")
+        throw new Error("Unexpected backend request");
       const observed = ++requests;
-      const payload = quoteInput.parse(route.request().postDataJSON());
+      const payload = quoteInput.parse(await request.json());
       if (payload.productId === supportOffer.product?.id) {
         await releaseOld.promise;
-        await route.fulfill({ json: { ok: true, value: savedQuote } });
-      } else {
-        if (observed === 3) await releaseCurrent.promise;
-        await route.fulfill({ json: { ok: false, code: "quote_changed" } });
+        return Response.json(savedQuote);
       }
+      if (observed === 3) await releaseCurrent.promise;
+      return Response.json({ code: "quote_changed" }, { status: 409 });
     });
+    await page.route("**/api/account/billing/quote", (route) =>
+      forwardToWeb(route, (request) => session(() => POST(request))),
+    );
     await page.goto(url);
     await expect
       .poll(() => {

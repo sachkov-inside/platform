@@ -1,20 +1,49 @@
+import { realBffSession } from "../support/real-bff-session";
+import { POST } from "../../app/api/render-errors/route";
+import { interceptBackendHttp } from "../support/backend-http";
+import { forwardToWeb } from "../support/browser-bff";
 import { expect } from "@playwright/test";
 import { afterAll, test } from "vitest";
-import { createOwnedBrowserFixture } from "../support/owned-browser-fixture";
+import {
+  createOwnedBrowserFixture,
+  chromiumPage,
+} from "../support/owned-browser-fixture";
 
 const fixture = createOwnedBrowserFixture("render-error");
 afterAll(() => fixture.close(), 30_000);
 
 test("the committed boundary reports changes without repeating the same error", async () => {
-  const { browsers, url } = await fixture.start();
-  const chromium = browsers.get("chromium");
-  if (!chromium) throw new Error("Missing Chromium");
-  const page = await chromium.newPage();
+  const started = await fixture.start();
+  const { url } = started;
+  const page = await chromiumPage(started);
   try {
     const reports: unknown[] = [];
+    interceptBackendHttp((request) => {
+      if (new URL(request.url).pathname !== "/internal/web-telemetry")
+        throw new Error("Unexpected backend request");
+      return Promise.resolve(new Response(null, { status: 204 }));
+    });
     await page.route("**/api/render-errors", async (route) => {
+      const work: Promise<unknown>[] = [];
+      const closeHandlers: (() => void)[] = [];
+      const session = await realBffSession(null, {
+        lifecycle: {
+          waitUntil: (task) => {
+            work.push(task);
+          },
+          onClose: (close) => {
+            closeHandlers.push(close);
+          },
+        },
+      });
+      await forwardToWeb(route, async (request) => {
+        const response = await session(() => POST(request));
+        expect(response.status).toBe(204);
+        return response;
+      });
+      for (const close of closeHandlers) close();
+      await Promise.all(work);
       reports.push(route.request().postDataJSON());
-      await route.fulfill({ status: 204 });
     });
     await page.goto(url);
     await expect.poll(() => reports.length).toBe(1);

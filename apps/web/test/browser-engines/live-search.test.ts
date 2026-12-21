@@ -1,6 +1,9 @@
 import { expect } from "@playwright/test";
 import { afterAll, test } from "vitest";
-import { createOwnedBrowserFixture } from "../support/owned-browser-fixture";
+import {
+  createOwnedBrowserFixture,
+  chromiumPage,
+} from "../support/owned-browser-fixture";
 
 declare global {
   interface Window {
@@ -16,10 +19,9 @@ const fixture = createOwnedBrowserFixture("live-search");
 afterAll(() => fixture.close(), 30_000);
 
 test("replacement, hiding and unmount release the active search timer", async () => {
-  const { browsers, url } = await fixture.start();
-  const chromium = browsers.get("chromium");
-  if (!chromium) throw new Error("Missing Chromium");
-  const page = await chromium.newPage();
+  const started = await fixture.start();
+  const { url } = started;
+  const page = await chromiumPage(started);
   try {
     const start = new Date("2026-01-01T00:00:00Z");
     await page.clock.install({ time: start });

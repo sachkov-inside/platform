@@ -1,6 +1,9 @@
 import { expect } from "@playwright/test";
 import { afterAll, test } from "vitest";
-import { createOwnedBrowserFixture } from "../support/owned-browser-fixture";
+import {
+  createOwnedBrowserFixture,
+  chromiumPage,
+} from "../support/owned-browser-fixture";
 
 declare global {
   interface Window {
@@ -25,10 +28,9 @@ const fixture = createOwnedBrowserFixture("reading-cache");
 afterAll(() => fixture.close(), 30_000);
 
 async function reader() {
-  const { browsers, url } = await fixture.start();
-  const chromium = browsers.get("chromium");
-  if (!chromium) throw new Error("Missing Chromium");
-  const page = await chromium.newPage();
+  const started = await fixture.start();
+  const { url } = started;
+  const page = await chromiumPage(started);
   try {
     await page.goto(url);
     await page.waitForFunction(() =>
