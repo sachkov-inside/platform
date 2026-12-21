@@ -45,9 +45,9 @@ RUN apk add --no-cache \
     libxml2-dev=2.13.9-r2 \
     libxml2=2.13.9-r2 \
     lz4-dev=1.10.0-r0 \
-    openssl-dev=3.5.9-r1 \
-    libcrypto3=3.5.9-r1 \
-    libssl3=3.5.9-r1 \
+    openssl-dev=3.5.10-r0 \
+    libcrypto3=3.5.10-r0 \
+    libssl3=3.5.10-r0 \
     libssh2-dev=1.11.1-r4 \
     zlib-dev=1.4-r0 \
     zstd=1.6.0-r1 \
@@ -93,8 +93,8 @@ RUN apk add --no-cache \
     libpq=18.7-r0 \
     libssh2=1.11.1-r4 \
     libxml2=2.13.9-r2 \
-    libcrypto3=3.5.9-r1 \
-    libssl3=3.5.9-r1 \
+    libcrypto3=3.5.10-r0 \
+    libssl3=3.5.10-r0 \
     zlib=1.4-r0 \
     zstd-libs=1.6.0-r1 \
     && install -d -m 755 /etc/pgbackrest/conf.d \
