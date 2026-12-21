@@ -499,19 +499,24 @@ for (const engine of ["chromium", "webkit"]) {
       const before = await run("read-initial-drag", () =>
         horizontal.inputValue(),
       );
-      await run("hide", () =>
-        page.locator("#hide").evaluate((button: HTMLButtonElement) => {
-          button.click();
-        }),
-      );
+      // #2459: the fixture hides Activity synchronously. Read native capture in
+      // that same turn, before yielding to a second call on the hidden element.
       ui(
-        await run("read-capture-after-hide", () =>
-          cropHandle.evaluate(
-            (element, id) => element.hasPointerCapture(id),
-            pointerId,
-          ),
+        await run("hide-and-read-capture", () =>
+          cropHandle.evaluate((element, id) => {
+            const hide = document.getElementById("hide");
+            const editor = element.closest("dialog");
+            if (!(hide instanceof HTMLButtonElement) || editor?.open !== true)
+              throw new Error("Missing open crop or hide action");
+            hide.click();
+            return {
+              connected: element.isConnected,
+              open: editor.open,
+              captured: element.hasPointerCapture(id),
+            };
+          }, pointerId),
         ),
-      ).toBe(false);
+      ).toEqual({ connected: true, open: false, captured: false });
       await run("show", () =>
         page.locator("#show").evaluate((button: HTMLButtonElement) => {
           button.click();
