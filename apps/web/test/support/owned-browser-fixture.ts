@@ -26,6 +26,11 @@ const fixtureName = z.enum([
   "material-order",
   "account-avatar",
   "autosave",
+  "render-error",
+  "live-search",
+  "reading-cache",
+  "account-email",
+  "checkout-selection",
   "authoring-shell",
 ]);
 const budget = z.number().int().positive().max(30_000);
@@ -66,6 +71,12 @@ const webRoot = fileURLToPath(new URL("../../", import.meta.url));
 export interface BrowserFixture {
   readonly url: string;
   readonly browsers: ReadonlyMap<string, Browser>;
+}
+
+export async function chromiumPage({ browsers }: BrowserFixture) {
+  const chromium = browsers.get("chromium");
+  if (!chromium) throw new Error("Missing Chromium");
+  return chromium.newPage();
 }
 
 /** The supervisor owns Vite and browser processes before either API can return a handle. */
@@ -284,7 +295,9 @@ async function runHost(config: Configuration) {
       cacheDir: `node_modules/.cache/${config.name}-browser`,
       ...(config.name === "body-fragments" ||
       config.name === "cabinet-facts" ||
-      config.name === "course-film"
+      config.name === "course-film" ||
+      config.name === "reading-cache" ||
+      config.name === "checkout-selection"
         ? { define: { "process.env": "{}" } }
         : {}),
       resolve: {

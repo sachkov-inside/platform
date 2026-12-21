@@ -15,6 +15,13 @@ const audience = "https://platform-api.example.test";
 /** Real encrypted provider session and Next request storage, without replacing Web auth modules. */
 export async function realBffSession(
   token: string | null | { readonly refreshToken: string } = "trusted-token",
+  options: {
+    readonly identityToken?: string;
+    readonly lifecycle?: {
+      waitUntil: (work: Promise<unknown>) => void;
+      onClose: (close: () => void) => void;
+    };
+  } = {},
 ) {
   configureWebRuntime();
   const cookie =
@@ -26,6 +33,15 @@ export async function realBffSession(
             ...(typeof token === "string"
               ? {
                   [PersistKey.AccessToken]: JSON.stringify({
+                    ...(options.identityToken === undefined
+                      ? {}
+                      : {
+                          "@https://identity.example.test/oidc/me": {
+                            token: options.identityToken,
+                            scope: "",
+                            expiresAt: 4_102_444_800,
+                          },
+                        }),
                     [`@${audience}`]: {
                       token,
                       scope: "",
@@ -70,10 +86,14 @@ export async function realBffSession(
           durableUseCacheEntries: false,
         },
         isBuildTimePrerendering: false,
-        waitUntil: undefined,
-        onClose: () => {
-          throw new Error("This module request does not support after() work");
-        },
+        waitUntil: options.lifecycle?.waitUntil,
+        onClose:
+          options.lifecycle?.onClose ??
+          (() => {
+            throw new Error(
+              "This module request does not support after() work",
+            );
+          }),
         onAfterTaskError: undefined,
       },
     });

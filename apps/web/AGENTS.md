@@ -4,7 +4,7 @@
 
 ## Layout
 
-- App Router routes live in `apps/web/app`; feature slices, shared modules and stories in `apps/web/src`.
+- App Router routes live in `apps/web/app`; feature slices and shared modules in `apps/web/src`.
 - `apps/web/DESIGN.md` holds the visual system and `apps/web/PRODUCT.md` the product voice for UI work.
 - CI jobs are defined in `.github/workflows/ci.yml`.
 

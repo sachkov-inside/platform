@@ -18,7 +18,6 @@ const ignoredDirectories = new Set([
   "coverage",
   "dist",
   "node_modules",
-  "storybook-static",
 ]);
 
 /**
