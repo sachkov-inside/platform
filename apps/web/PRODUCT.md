@@ -77,7 +77,7 @@ web
 - Storybook contains component stories, page stories of hard-to-reach states and representative
   sanitized content fixtures; proofs stay on their `prototype/*` branches. No testimonials, customer logos, commercial benchmarks or other
   marketing proof may be invented.
-- Accepted production evidence для Account и Account Profile: `docs/evidence/issue-189/README.md` с
+- Accepted production evidence для Account и Account Profile: [`docs/evidence/issue-189/README.md`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-189/README.md) с
   desktop и 390 × 844 mobile captures из Storybook и full-stack smoke.
 
 ## Product Principles

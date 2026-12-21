@@ -35,7 +35,7 @@ function findRepositoryRoot() {
  * картинки, снятые другой работой на другом коде.
  *
  * Обновление своих свидетельств остаётся явным: `UPDATE_EVIDENCE=issue-529` кладёт в
- * `docs/evidence/issue-529` снимки только этой задачи, остальные по-прежнему уходят в артефакты.
+ * `.evidence/issue-529` снимки только этой задачи, остальные по-прежнему уходят в артефакты.
  *
  * @param {string} issueFolder
  * @param {NodeJS.ProcessEnv} [environment]
@@ -55,7 +55,7 @@ export function evidenceDirectory(issueFolder, environment = process.env) {
     );
   }
   return requested === issueFolder
-    ? path.join(findRepositoryRoot(), "docs", "evidence", issueFolder)
+    ? path.join(findRepositoryRoot(), ".evidence", issueFolder)
     : path.join(findRepositoryRoot(), "ci-artifacts", "evidence", issueFolder);
 }
 

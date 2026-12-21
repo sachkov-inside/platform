@@ -30,16 +30,10 @@ A full run takes about ten minutes. `check:static` rebuilds the `packages/*/dist
 import, so leave the tree alone while it runs: an edit or package rebuild in the middle fails an
 unrelated test.
 
-Several Storybook test runs may overlap in one checkout: `pnpm test:storybook`, the Storybook stage
-of `pnpm check` and the test run that `pnpm storybook` starts from its panel or MCP. The Vitest
-process of the `storybook` project keeps its own Vite dependency cache in `$TMPDIR` and deletes it
-on exit (`apps/web/test/support/run-scoped-vite-cache.mjs`). The cache that `storybookTest` shares
-across a checkout broke such runs: Vite rebuilds it in place when a run has another configuration
-hash, and Storybook's own runner has `NODE_ENV=development` where the CLI has `test`. The other
-run's browser then failed to load the replaced files, and its stories printed `(0 test)` (#1004).
-The shared cache saved no time: on 07.10.2026 two runs of `pnpm test:storybook` with an empty cache
-took 16.6 and 19.0 s by the Vitest `Duration` line, and two runs with a full cache took 17.1 and
-18.8 s.
+Legacy Storybook checks run in CI. A focused local invocation uses
+[heavy-check admission](local-heavy-checks.md). Each legacy Vitest process keeps its own Vite
+dependency cache in `$TMPDIR` and deletes it on exit. This prevents simultaneous processes in
+different configurations from replacing each other's browser imports (#1004).
 
 Storybook import failures retain primary evidence in
 `apps/web/test-results/storybook-imports/run-<pid>-<process-start>/imports.jsonl`. The Node-side provider observes
@@ -159,12 +153,11 @@ Update the evidence of your own issue explicitly:
 UPDATE_EVIDENCE=issue-529 pnpm smoke:fullstack
 ```
 
-Only `docs/evidence/issue-529` is written; snapshots of every other scenario in the same run still
+Only `.evidence/issue-529` is written; snapshots of every other scenario in the same run still
 go to the artifacts directory. A misspelled folder fails the run instead of quietly writing nowhere
 you would look. Commit a snapshot only when a run reads it. Evidence for the owner is attached to
 the PR under [PR body](../agents/pr.md#attachments), and
-[human participation](../agents/human-review.md#evidence) owns what counts as evidence; earlier
-committed evidence stays as it is.
+[human participation](../agents/human-review.md#evidence) owns what counts as evidence. Historical [issue evidence](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence) remains accessible by commit and issue folder.
 
 `UPDATE_EVIDENCE` chooses the destination, not whether a snapshot is taken. Some suites still take
 theirs only behind their own switch: `CAPTURE_EVIDENCE=1` for the authoring walkthroughs,

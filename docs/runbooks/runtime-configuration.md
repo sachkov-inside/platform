@@ -199,7 +199,8 @@ declares the stand's mail interceptor in the same way and is rejected in product
 Real DEMO and production terminals share the fixed API endpoint and exact HTTPS hosted-form
 origins in [`tbank-config.ts`](../../apps/backend/src/config/tbank-config.ts). The policy includes
 `https://pay.tbank-online.com`, returned by the bank's original Init response during #1358 DEMO
-acceptance and verified in the authenticated matching bank order (#1407). Userinfo, fragments,
+acceptance and verified in the authenticated matching bank order (#1407). It also includes the exact origin
+`https://pay.linksecurepayment.com` observed in production Init responses on 24 November 2026. Userinfo, fragments,
 non-HTTPS URLs, alternate ports and other hosts remain rejected. The local double keeps only its
 own configured origin. A hosted-form URL is opaque: keep the bank's original URL rather than
 constructing it from `PaymentId` or changing its host.
@@ -313,7 +314,7 @@ replacing the root without updating this runbook fails the build.
 The pinned root was compared with the chain the bank serves and matches: SHA-256
 `D2:6D:2D:02:31:B7:C3:9F:92:CC:73:85:12:BA:54:10:35:19:E4:40:5D:68:B5:BD:70:3E:97:88:CA:8E:CF:31`.
 Verified terminal and cash-register capabilities are recorded in
-[issue-402 terminal capability](../verification/issue-402-tbank-terminal-capability.md).
+[issue-402 terminal capability](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/verification/issue-402-tbank-terminal-capability.md).
 
 ## Retired commerce configuration
 

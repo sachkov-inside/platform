@@ -5,7 +5,7 @@
  * opens each listed story at 390 and 1440 px after its `play` has finished, checks that the page
  * has no horizontal overflow and that Axe finds nothing in `#storybook-root` and the dialogs it
  * opened, captures the whole page and writes `storybook-checks.json` into
- * `docs/evidence/<issue>` (with `UPDATE_EVIDENCE=<issue>`; see `scripts/evidence-path.mjs`). A
+ * `.evidence/<issue>` (with `UPDATE_EVIDENCE=<issue>`; see `scripts/evidence-path.mjs`). A
  * failing state does not stop the run: every state is checked, and the run fails at the end listing
  * them all.
  */

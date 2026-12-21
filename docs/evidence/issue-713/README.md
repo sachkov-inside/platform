@@ -27,7 +27,7 @@ Production-сборка web (`next build` и `next start` через `apps/web/t
 с подставным backend из `apps/web/test/navigation/fake-backend.mjs`. Каждая строка — медиана семи
 запросов после прогрева общего кеша. «Вошедший» подделывает сессию так же, как
 `instant-navigation.spec.ts`. Задержка backend — на каждый его ответ; 700 мс — значение из замеров
-[#670](../issue-670/README.md).
+[#670](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-670/README.md).
 
 Первое число — первый байт, второе — полный документ, в миллисекундах.
 
@@ -51,7 +51,7 @@ Production-сборка web (`next build` и `next start` через `apps/web/t
 Время растёт с задержкой backend.
 
 Цена рендера каждой страницы на запрос уже замерена в
-[`../issue-670/before`](../issue-670/README.md). Этот режим требуется для nonce: повторный переход
+[`../issue-670/before`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-670/README.md). Этот режим требуется для nonce: повторный переход
 занимал 1,3–1,8 с вместо 30–44 мс, и каждый переход показывал общий чужой скелет.
 
 ## Как повторить

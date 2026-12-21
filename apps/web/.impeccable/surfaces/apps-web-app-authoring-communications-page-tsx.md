@@ -57,7 +57,7 @@ fieldset/legend, видимый фокус и текстовые состоян�
 
 ## Доказательства и следующий gate
 
-`docs/evidence/issue-308/README.md` фиксирует сквозную проверку реального маршрута на desktop
+[`docs/evidence/issue-308/README.md`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-308/README.md) фиксирует сквозную проверку реального маршрута на desktop
 1440×1024 и mobile 390×844, проверку axe, отсутствия горизонтального переполнения и перехода фокуса.
 Там же находятся четыре PNG: Storybook и live route на обоих размерах. Снимки покрывают верх страницы;
 сценарии дальнейших действий и ошибок проверяются сквозным тестом. Credentials и реальные Telegram

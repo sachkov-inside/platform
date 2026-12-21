@@ -1,43 +1,20 @@
-# Selected Agent Kit skills
+# Agent Kit installation
 
-Shared source: [KirillSachkov/agent-kit](https://github.com/KirillSachkov/agent-kit).
-The [manifest](../skills-manifest.json) selects the existing 25 engineering skills at two pins:
-`implement`, `implement-spec`, `ship` and `pr` use approved revision
-`1d4415445e3686b53110fd10a013fae6344e95cb` (#2289, Home22 plan 4.4); the other 21
-retain `c66fb95e097380806262888dac95f9c63048aae3`. The [lock](../skills-lock.json)
-records whole-folder identities, including notices. `recap` remains unselected.
+The [manifest](../skills-manifest.json) selects the shared skills from
+[Agent Kit](https://github.com/KirillSachkov/agent-kit). The [lock](../skills-lock.json)
+records each revision and whole-folder identity, including license notices.
+Codex discovers the installed copies in this folder. Claude reads the same copies through
+the project's relative alias. A fresh Platform checkout contains the complete runtime.
 
-Selected skills: `code-review`, `codebase-design`, `diagnosing-bugs`, `domain-modeling`, `grill-with-docs`, `grilling`, `handoff`, `implement`, `implement-spec`, `improve-codebase-architecture`, `pr`, `prototype`, `research`, `retro`, `setup-matt-pocock-skills`, `ship`, `tdd`, `to-questionnaire`, `to-spec`, `to-tickets`, `triage`, `wait-what`, `wayfinder`, `wizard`, `writing-for-agents`.
+[Project settings](../../docs/agents/project-settings.md) connect the Kit to Platform.
+[Pipeline](PIPELINE.md) records project-owned skills and selection exclusions.
+The [normalization record](../../docs/verification/agent-kit-normalization.md) preserves the
+original migration and reconciliation history.
 
-## Project ownership
+## Update
 
-Portable procedures come from pinned Agent Kit copies. Root [AGENTS.md](../../AGENTS.md) and
-[project contracts](../../docs/agents/implementation.md) own starts, worktree mode,
-commit-before-review order and delivery; [testing](../../docs/agents/testing.md) owns testing
-seams. [Human participation](../../docs/agents/human-review.md) owns owner participation,
-consequence triggers and evidence. [Ship](../../docs/agents/ship.md) owns the owner-attention
-status, CI Gate and merge queue policy. Tracker, frontend, domain and owner-correction
-contracts keep their existing owners.
-
-Unselected folders retain project/package ownership: `ai-models-refresh`, `impeccable`,
-`local-stand`, `modern-web-guidance`, `session-cleanup` and `vercel-react-best-practices`.
-Their complete folder identities were unchanged in this migration; `playwright-cli` was removed later
-by owner decision (#2194). `verify-platform` and `owner-attention` are project-owned and were added
-later (#2211, #2215).
-Codex reads `.agents/skills`; Claude's relative `.claude/skills` alias reads the same local copies.
-Runtime discovery needs neither Home nor a sibling checkout.
-
-## Updating
-
-Use the canonical `tools/skills.py` from an explicitly selected Agent Kit clone with Python 3.11+.
-Select named skills at a full commit SHA, preview, install, then check. Follow
-[distribution instructions](https://github.com/KirillSachkov/agent-kit/blob/1d4415445e3686b53110fd10a013fae6344e95cb/docs/distribution.md).
-Never edit locked copies or force replacement. Keep installer backups ignored and retain their
-matching locks; local changes require explicit reconciliation before adoption.
-
-Migration base: `492636dd8660b44a028f0358ad9d7b86302ab9b9`. Nine managed selections were updated normally. Sixteen tracked
-whole-folder variants were compared semantically, their project rules retained in owning contracts,
-and their exact tracked bytes/modes adopted with a private temporary catalog at that immutable
-base before selecting this public revision. Private receipts are not distribution metadata.
-Original raw backups and installer backups remain ignored. Installed metadata, credits and notices
-come from the source distribution.
+Use Python 3.11+ and a Kit checkout containing the selected revision. From that checkout,
+select the manifest's named skills with `tools/skills.py select` at a full commit SHA
+for both clients. Preview, install, and run `tools/skills.py check` against the Platform
+worktree. Review changes in dependencies, native invocation policies and project contracts
+before accepting the update. Preserve unmanaged folders and reconcile any local edits.

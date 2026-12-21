@@ -12,7 +12,7 @@ import { screenshotWholePage } from "../support/whole-page-screenshot.mjs";
 const live = process.env["COURSE_LIVE_ORIGIN"] ?? "http://localhost:3107";
 const storybook =
   process.env["COURSE_STORYBOOK_ORIGIN"] ?? "http://localhost:6207";
-const directory = resolve("../../docs/evidence/issue-1414/production");
+const directory = resolve("../../.evidence/issue-1414/production");
 const guide =
   "/materials/inside-content-aie-ch1-project-setup?from=%2Fproducts%2Fai-engineering%2Fprogramme";
 const task = "/products/ai-engineering/tasks/aie-ch1-harness";

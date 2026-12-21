@@ -24,5 +24,5 @@ There is no re-review.
 Next comes [verification](human-review.md#verification) on the corrected result by a fresh agent,
 or one line on why the change needs none. Hand the original review reports, their dispositions and
 all commits after the reviewed head to the [classifier](ship.md#owner-attention). Then use `pr`
-and `ship` under the target branch's [ship contract](ship.md), with explicit owner decisions for
+and `deliver` under the target branch's [ship contract](ship.md), with explicit owner decisions for
 this task taking precedence over the existing rule they change.

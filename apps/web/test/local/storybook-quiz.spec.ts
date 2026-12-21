@@ -56,7 +56,7 @@ for (const state of [
         .violations,
     ).toEqual([]);
     if (process.env["CAPTURE_EVIDENCE"] === "1") {
-      const directory = resolve("../../docs/evidence/issue-1283");
+      const directory = resolve("../../.evidence/issue-1283");
       await mkdir(directory, { recursive: true });
       await page.evaluate(() => {
         window.scrollTo(0, 0);

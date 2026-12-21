@@ -3,178 +3,192 @@
   "skills": {
     ".agents/skills/grill-with-docs": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "grill-with-docs",
       "destination": ".agents/skills/grill-with-docs",
-      "sha256": "e6ac94643625fff61b2d8ff74dfeb10b2ce7266c953c7bec074d03a99195e1c4"
+      "sha256": "cb2eddfeb8514ac645aa2cf0a84bfa8db2fd43939f968a5a057bef1115227d56"
     },
     ".agents/skills/grilling": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "grilling",
       "destination": ".agents/skills/grilling",
-      "sha256": "e22905a98c7dcfbdd28cfcb2e9efe003e45567a4a2616575ce1e23c5356317d3"
+      "sha256": "2f8638e2ea63462f52fe198dc54056976e3b1d9712dff37ccb67453203ed6c1f"
     },
     ".agents/skills/handoff": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "handoff",
       "destination": ".agents/skills/handoff",
-      "sha256": "315d52ddb331316e4e1525f8cfa725a44aa4a6d55cbaf89230cf6779256c898f"
+      "sha256": "c07afe43ce66b1eb64d448a9421ec77c210beda1b6b3ea4ec9758faec9abb4eb"
     },
     ".agents/skills/prototype": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "prototype",
       "destination": ".agents/skills/prototype",
-      "sha256": "c7c83cafc1d790fe2b0845871d5072237853e4e16a10f0a0596fbd837763e30f"
+      "sha256": "d01a3346061374bb6dd8f71c0da3589eeec7dffa2f50538a2c2060df5f18b9cc"
     },
     ".agents/skills/research": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "research",
       "destination": ".agents/skills/research",
-      "sha256": "ab150e89da96f9fe004705c9c28407e0838285e63a7a14176a563797cb44b94e"
+      "sha256": "c46003dce6759e42f854dd1d6fb68286c067d03880b09e46ae200fc2c6b1c523"
     },
     ".agents/skills/retro": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "retro",
       "destination": ".agents/skills/retro",
-      "sha256": "f7589004b3bcc992f79dbee59a73ff1f0ec6587f4cf05bd4373baca12d5d8449"
+      "sha256": "036a3d7ec5d386faab0eae4953b942960752b5485587daf7e4207b79685f5722"
     },
     ".agents/skills/to-questionnaire": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "to-questionnaire",
       "destination": ".agents/skills/to-questionnaire",
-      "sha256": "f287eb8f35b9168aa8a8a38122c5ded31611202f687f5eb4b5e742041665bef7"
+      "sha256": "5daafed25cae56471e163e1276ce2b30468c80fd7d0cde27bf7f3eaa8f9b627a"
     },
     ".agents/skills/wayfinder": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "wayfinder",
       "destination": ".agents/skills/wayfinder",
-      "sha256": "98451911804a8e31fbd40727052d7564f55ba826118731ed77664806ba3e258a"
+      "sha256": "0e99ee19ed8a27c6d948c04f3190bf0b8b6f17ff54b7cc8144da6b6f3631a769"
     },
     ".agents/skills/writing-for-agents": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "writing-for-agents",
       "destination": ".agents/skills/writing-for-agents",
-      "sha256": "6b1b3babb2c8b683a0ccc23544ddf18459985aa414f4ddd1b7c5c3a8b8009907"
+      "sha256": "f653543b61c380af9101a86a25edfa103d253a782f17d4cc162bc3659a2c73b3"
     },
     ".agents/skills/code-review": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "code-review",
       "destination": ".agents/skills/code-review",
-      "sha256": "0e2d80184e819a5c8cfec2110969bfb9b713254bd0b60888379f4393fac5d677"
+      "sha256": "f6fd3df9e38db1fcc8745bd694412af41471a0cdd1a030970a9d212f98e5e143"
     },
     ".agents/skills/codebase-design": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "codebase-design",
       "destination": ".agents/skills/codebase-design",
-      "sha256": "1b2e98227e5126622aebdff7f5ac0bc02e4ddd6d83e0bf084fa0aa999f285da3"
+      "sha256": "32a7e503e15a8675114fdf3139ad90badd74c3b082b28831e5c29e5a2038de6b"
     },
     ".agents/skills/diagnosing-bugs": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "diagnosing-bugs",
       "destination": ".agents/skills/diagnosing-bugs",
-      "sha256": "26e74f6de18b5c957a9a568f7719bac0572a36f4acd363f97bdf342af35c9c08"
+      "sha256": "bb4f3a025ac5681fee80cafb09736536fc3f55d78ed9277bc8ab87a166287693"
     },
     ".agents/skills/domain-modeling": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "domain-modeling",
       "destination": ".agents/skills/domain-modeling",
-      "sha256": "e351db6b68ae28d508aa7c17be10a7f9783e3c93750f1e6b1eeaf82a010a55fa"
+      "sha256": "eb2be78900c7487a1e20f51520028cb9244691d9162ed22cd4e623563f1bf505"
     },
     ".agents/skills/implement": {
       "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "implement",
       "destination": ".agents/skills/implement",
-      "sha256": "6be3af2fa6f1745941746344bdaf30d9932ed1b725a5142a8d66e604f4e17659"
+      "sha256": "a050c58fc9ba39d55851bb97ac8a1e0dc801492b48ae52b4e08be96592cb70cc"
     },
     ".agents/skills/implement-spec": {
       "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "implement-spec",
       "destination": ".agents/skills/implement-spec",
-      "sha256": "d8008dade04aea4e6b2d528f03c88aa037e23431ee596fe0ec9247c66c1e77bb"
+      "sha256": "05a02f0d3a6dc244fcf37a8c98b32cf19f7705c1278d800c162a3971214d8dbe"
     },
     ".agents/skills/improve-codebase-architecture": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "improve-codebase-architecture",
       "destination": ".agents/skills/improve-codebase-architecture",
-      "sha256": "c4d4a975a0cdf1fcb9eb2d8afe3e9beb6ddabc99f70c14309f18ae93d930b60e"
+      "sha256": "4431fe0b0925d95a2d42b63c24b2e63bbb1f7e717ff6d3a12db1c3c29cb56f74"
     },
     ".agents/skills/pr": {
       "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "pr",
       "destination": ".agents/skills/pr",
-      "sha256": "5376a94dccd593aa70d9fa2f221330f32c23bc2234bff3bc4f17c6d909134fb9"
-    },
-    ".agents/skills/setup-matt-pocock-skills": {
-      "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
-      "skill": "setup-matt-pocock-skills",
-      "destination": ".agents/skills/setup-matt-pocock-skills",
-      "sha256": "70bfea1521e76c3157b729948e92a391b5b9cd8fb53df98c5e8c2812b8785140"
-    },
-    ".agents/skills/ship": {
-      "provider": "agent-kit",
-      "ref": "1d4415445e3686b53110fd10a013fae6344e95cb",
-      "skill": "ship",
-      "destination": ".agents/skills/ship",
-      "sha256": "c27a62992056705638fe168b5897fc76651132c9bdfb5f84acfac528983abfb8"
+      "sha256": "68cef24164f771877a956e76976548790d52f063fd98f7ccac790ae8229ffca0"
     },
     ".agents/skills/tdd": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "tdd",
       "destination": ".agents/skills/tdd",
-      "sha256": "8ea0f80d2931857272cfdb154dbe4a1fa7a148c6445ae5aa9fc7cc2ef0d45be9"
+      "sha256": "8112b794bbc595b57476421dc8ae2ce2e371ed0639acb0ee16633033300ecbf1"
     },
     ".agents/skills/to-spec": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "to-spec",
       "destination": ".agents/skills/to-spec",
-      "sha256": "c9a773de70a9ecdb1ecee76a6c2bc1388c654f342129f5a172817f3e2cd89bcd"
+      "sha256": "c006bddf9f97200c634d305c508c7e40cc2983e59282af10618638b554875d9c"
     },
     ".agents/skills/to-tickets": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "to-tickets",
       "destination": ".agents/skills/to-tickets",
-      "sha256": "497d63f16449fa2006618e2b1982e2ed53295fbd7ca5a0aa16526d699281182d"
+      "sha256": "5fbe505d9549c1050f03cc5fcd3a005d868d1d8704482fe16feee58b77de0d6e"
     },
     ".agents/skills/triage": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "triage",
       "destination": ".agents/skills/triage",
-      "sha256": "de1973e8e6c3353f330fcfb3e69c34d6c63e5360083c2d5ff62574ae5a12c6df"
+      "sha256": "e615629c8d464433a8ed5261c4ce6f5e69391fe87a203de62df1009a718eafbd"
     },
     ".agents/skills/wait-what": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "wait-what",
       "destination": ".agents/skills/wait-what",
-      "sha256": "c71e2b52a65872d36d13895ba5ba7889f35ec52662d6ccb27d95f66eaaa3351a"
+      "sha256": "f3ac04acb128cb583d337e9ba3b013bee24f25dcbbd0b646d997b7533cb8bd04"
     },
     ".agents/skills/wizard": {
       "provider": "agent-kit",
-      "ref": "c66fb95e097380806262888dac95f9c63048aae3",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
       "skill": "wizard",
       "destination": ".agents/skills/wizard",
-      "sha256": "32f12848549004fa77a98fa31300bcbc5272cea20ff879bd8406faa8b22cd345"
+      "sha256": "77243b4ea293bdfef41a42698c587d278ca2787b8780b1c2b2f194a9d341e05f"
+    },
+    ".agents/skills/create-verification-skill": {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "create-verification-skill",
+      "destination": ".agents/skills/create-verification-skill",
+      "sha256": "6bcf65c5f0ab89e5f1596f67199a20a1fe54bc11af49854a3fd17dbaf2f8e349"
+    },
+    ".agents/skills/owner-gate": {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "owner-gate",
+      "destination": ".agents/skills/owner-gate",
+      "sha256": "a56ec99a3ec40ea4589e25b27ddf04f4e0f179b5823244e0ec13d70cf017d6cd"
+    },
+    ".agents/skills/setup-project": {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "setup-project",
+      "destination": ".agents/skills/setup-project",
+      "sha256": "b083a4921cfd90258a5da802001328b361bfa0f986ff69dc7db1dd6a0ca9467f"
+    },
+    ".agents/skills/deliver": {
+      "provider": "agent-kit",
+      "ref": "af7d0f5b6e9aced68587b09d2c706201fbdc0e1c",
+      "skill": "deliver",
+      "destination": ".agents/skills/deliver",
+      "sha256": "bff312fa5970877db536311b2127caf0e8372522462944ec09972b41dd00cc31"
     }
   }
 }

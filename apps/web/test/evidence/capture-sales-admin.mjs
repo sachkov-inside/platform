@@ -3,7 +3,7 @@
 /**
  * Production visual gate #1718 in Storybook: the product page tabs and the «Продажи» section at 390
  * and 1440 px. Run after `pnpm build:storybook`; `UPDATE_EVIDENCE=issue-1718` writes into
- * `docs/evidence/issue-1718`. The checks and capture live in
+ * `.evidence/issue-1718`. The checks and capture live in
  * `storybook-evidence.mjs`.
  */
 import { captureStorybookEvidence } from "./storybook-evidence.mjs";

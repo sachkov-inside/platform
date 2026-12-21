@@ -44,7 +44,7 @@ application-level NFR, порядком production foundations и ADR inputs. П
 Код, tests и возможные application ADR принадлежат этому repository.
 
 Текущий delivery scope задан [MVP brief](../product/platform-mvp-brief.md): Materials, Products и Product Access. Мастерская (Workshop) отменена [ADR 0033](https://github.com/sachkov-inside/platform/blob/0d60a4da243edd8ba19b92f99394e58586d0b7d9/docs/adr/0033-product-tariff-payment-model.md);
-[Workshop Tracks and Laboratories](workshop-tracks.md) сохраняет её контракт как историю. Код и contracts Мастерской
+[Workshop Tracks and Laboratories](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/specifications/workshop-tracks.md) сохраняет её контракт как историю. Код и contracts Мастерской
 удалены в [#1063](https://github.com/sachkov-inside/platform/issues/1063).
 
 Specification синхронизирует принятую cross-repository
@@ -255,7 +255,7 @@ production trade-off подтверждён evidence, а не заранее д�
 остаются валидными без миграции: `schemaVersion` остаётся 1, а отсутствующее название не пишется
 в документ. Названия видов принадлежат реестру, потому что их печатает и редактор, и читатель.
 
-Упражнения `quiz`, `match` и `order` (#2120, запись content-studio#86) импортируются из Content
+Упражнения `quiz`, `match` и `order` (#2120, запись course-studio#86) импортируются из Content
 `readerBlocks` на своём месте между фрагментами Markdown одной общей схемой с возможностью пакета
 `exercise-v1`; она заменила `quiz-v1` и `quiz-multiple-v1`, прежняя форма квиза отклоняется.
 Сохранённые тела с прежней формой не переводятся: такой материал не открывается в редакторе,
@@ -789,7 +789,7 @@ Optimistic `orderVersion` покрывает и темы, поэтому пра�
 называется `topics`, потому что `topics` той же страницы перечисляет глобальные Topics. Страницы
 Topic и связанных материалов поле не получают.
 
-Темы курса приходят и из Content Studio вместе с релизом (`product-topics-v1`). Product пакета
+Темы курса приходят и из Course Studio вместе с релизом (`product-topics-v1`). Product пакета
 может нести `topics: [{ sourceId, title, summary, materialIds }]` с source IDs материалов своего
 Product. Без поля релиз темы цели не трогает; список, даже пустой, задаёт все темы. Идентификатор
 темы выводится из `sourceNamespace`, Product и `sourceId` темы с частью `topic`, поэтому он не
@@ -803,7 +803,7 @@ Product. Без поля релиз темы цели не трогает; сп�
 уроков `upcomingLessons: [{ title, state }]` с состоянием `writing` («пишется») или `soon`
 («скоро»). `GET` и `PUT /authoring/products/:productId/roadmap` читают и целиком заменяют её,
 `null` удаляет. Запись не входит в `orderVersion` и разрешена для импортированных и архивных
-Products, как темы. Content Studio передаёт её полем `roadmap` в Product пакета
+Products, как темы. Course Studio передаёт её полем `roadmap` в Product пакета
 (`product-roadmap-v1`, главы названы своими `sourceId`); без поля релиз дорожную карту цели не
 трогает. Предпросмотр показывает `roadmapChange`, apply пишет её после состава, только если она
 отличается. Оболочка `product-shell` дорожную карту несёт, пакет `contentOnly` нет. Страница
@@ -851,7 +851,7 @@ REST `GET /authoring/glossary` (`listAuthoringGlossaryTerms`) отдаёт ве�
 нет. Ответ `{ created, updated, unchanged }`. Оба доступны Account с `materials:manage`. Повтор
 `id` или нарушение формы дают `invalid_glossary` (422).
 
-Термины приходят из Content Studio с возможностью `glossary-v1` в форме content-studio#88. Пакет
+Термины приходят из Course Studio с возможностью `glossary-v1` в форме course-studio#88. Пакет
 может нести на верхнем уровне `glossaryTerms: [{ sourceId, title, englishTitle, shortDefinition,
 fullDefinition, introducedInMaterialId }]`: `sourceId` это `id` термина, `introducedInMaterialId`
 это source ID материала (возможно, вне пакета) или `null`. Пакет несёт только термины, которые его
@@ -875,7 +875,7 @@ fullDefinition, introducedInMaterialId }]`: `sourceId` это `id` термин�
 вводный блок `hero` не повторяется, а подстановками считаются только `{access_term}` и
 `{support_term}`. Описание, которое не проходит схему выпуска, читателю не показывается, отмечается
 в редакторском списке как `pageRejected` и заменяется следующим переносом. Оба поля и `slug` меняет только source-scoped
-импорт из Engineering Content (`POST /authoring/import/products/update`); редактор и MCP их не пишут, а
+импорт из Course Studio (`POST /authoring/import/products/update`); редактор и MCP их не пишут, а
 версия `Product` покрывает их вместе с названием и описанием. Публичное чтение отдаёт их в
 `reference.productPage`, Главная в `pinnedProduct.presentation` и `pinnedProduct.card`. Неизвестное
 оформление сайт показывает общим шаблоном и пишет предупреждение в журнал сервера; перенос такой
@@ -903,7 +903,7 @@ fullDefinition, introducedInMaterialId }]`: `sourceId` это `id` термин�
 продаёт доступ: «Доступ к курсу», цена предложения, зачёркнутая цена потока со скидкой, если она
 выше, и «Приобрести доступ» на страницу оплаты. Пока набор идёт через список ожидания, билет
 принимает запись (решение владельца 29.10.2026, #1647). Разделы проявляются при
-прокрутке средствами CSS. Весь текст — ключ `page` в манифесте `guide.yaml` продукта `inside-ai-engineering` в Engineering Content;
+прокрутке средствами CSS. Весь текст хранится в ключе `page` в манифесте `guide.yaml` продукта `inside-ai-engineering` в Course Studio;
 обложка продукта оттуда же показывается в программе и каталоге. Прохождение остаётся на
 странице программы: туда ведут кнопки, кроме первого экрана при заведённом потоке и кнопки оплаты
 в билете нижнего блока ([поток продукта](subscription-billing-v1.md#поток-продукта-814), #814, #1647). Глава без опубликованных уроков показывает там своё описание и
@@ -981,7 +981,7 @@ right-hand group does not fit beside that width, the group wraps to its own line
 `Product` хранит введение для читателя: `outcome` — что читатель сможет, `audience` — для кого,
 `prerequisites` — что нужно знать заранее, `scope` — что разбираем и что остаётся за границами.
 Каждое поле — точная строка после `trim()`, до 4000 UTF-16 code units; пустая строка означает
-ненаписанное поле. Имена полей совпадают с `guide.yaml` авторской базы Engineering Content, поэтому
+ненаписанное поле. Имена полей совпадают с `guide.yaml` авторской базы Course Studio, поэтому
 импорт переносит авторский текст без перевода. У импортированного Product введение меняет
 только источник через `POST /authoring/import/products/update`; редактор/API/MCP его не пишут.
 Content v1/v2 допускает необязательное `products[].introduction` с этими четырьмя полями.
@@ -1066,8 +1066,12 @@ complete part budget to its allowed scalar fields plus its single file.
 на широком экране `min(46rem, 100dvh - 4rem)`, на телефоне весь экран, кроме полосы 4.5rem сверху.
 В окне рисунок, «Глава N · X уроков», название с меткой статуса, итог главы, «Изучено X из N»
 с полосой, действие «Продолжить» или «Начать обучение» с названием урока, когда этот урок в
-главе, темы, задания, уроки, объявленные уроки и дополнительные материалы главы. Строки уроков в
-окне не повторяют кнопку продолжения. Фокус открытого окна стоит на его заголовке, после
+главе, темы, задания, уроки, объявленные уроки и дополнительные материалы главы. После уроков
+вошедший читатель с изученными уроками в главе видит «Сбросить прогресс главы» (решение владельца
+24.11.2026, [сброс главы](reading-activity.md#история-переходов-и-повтор-запросов)): вопрос
+«Снять отметку «изучено» с N уроков и начать главу заново?» с «Сбросить» и «Отмена» появляется на
+месте, без второго окна, фокус ждёт на «Отмене». После сброса глава показывает «Изучено 0 из N»,
+пошаговые уроки снова открываются с первой части. В каждой главе уроки нумеруются с 1. Объявленные уроки продолжают нумерацию после опубликованных. Строки уроков в окне не повторяют кнопку продолжения. Фокус открытого окна стоит на его заголовке, после
 закрытия возвращается на плитку последней показанной главы. Глава, открытая, пока догружается
 личная часть программы, остаётся открытой после неё (#1896). Все уроки главы видны сразу, без
 постепенного показа. Колонка разделов и нижняя панель «Программа / Материалы» остаются.
@@ -1833,7 +1837,7 @@ choice, неочевидный контекст и реальный trade-off. �
 - [Platform #22: whole-screen concept gate canceled](https://github.com/sachkov-inside/platform/issues/22#issuecomment-5379019538)
 - [Platform #23: standalone component proof canceled](https://github.com/sachkov-inside/platform/issues/23#issuecomment-5379019592)
 - [Platform #40: separate design lane superseded](https://github.com/sachkov-inside/platform/issues/40#issuecomment-5382373045)
-- [Workspace Platform v1 specification](../history/workspace/specifications/platform-v1.md)
+- [Workspace Platform v1 specification](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/history/workspace/specifications/platform-v1.md)
 - [Workspace #39: current publishing audit decisions](https://github.com/sachkov-inside/workspace/issues/39)
 - [Workspace #41: Telegram Membership boundary](https://github.com/sachkov-inside/workspace/issues/41)
 - [Workspace #42: Kinescope lifecycle](https://github.com/sachkov-inside/workspace/issues/42)

@@ -77,7 +77,7 @@ operations of the earlier grouping that these pages retain.
 
 ## Evidence and limits
 
-The [#1617 evidence directory](../../../../docs/evidence/issue-1617/admin-ui/) contains 18 PNGs:
+The [#1617 evidence directory](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1617/admin-ui) contains 18 PNGs:
 products, product editor, Materials, Material editor, topics, people, payments, analytics and
 submissions, each at 1440px and 390px. Captures show finished Storybook play states with settled
 fonts and document/main scroll at the top. People finishes with an empty source-filter result,

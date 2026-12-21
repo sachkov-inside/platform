@@ -90,7 +90,7 @@ Proxy не читает сессию и backend. Исключение для о�
   [проверка архитектуры](../../apps/web/scripts/check-web-architecture.mjs) владеют текущими ограничениями.
 - [Набор навигации](../../apps/web/test/navigation/) проверяет поведение production-сборки;
   [legal proxy](../../apps/web/test/module/legal-proxy.test.ts) проверяет локальный список адресов.
-- Замеры принятия решения сохранены в [свидетельствах #670](../evidence/issue-670/).
+- Замеры принятия решения сохранены в [свидетельствах #670](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-670).
   Они описывают тот эксперимент, а не текущую скорость production.
 
 ## Кеш серверного запроса
