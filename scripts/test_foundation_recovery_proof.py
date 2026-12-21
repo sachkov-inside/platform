@@ -34,7 +34,9 @@ class PreviousWriterFixture(unittest.TestCase):
         updated = writer.prepare(source)
         self.assertIn("zstd=1.6.0-r1 zstd-libs=1.6.0-r1 zstd-dev=1.6.0-r1", updated)
         self.assertIn("    zstd-libs=1.6.0-r1 \\", updated.splitlines())
-        self.assertIn("libcrypto3=3.5.9-r1 libssl3=3.5.9-r1", updated)
+        self.assertIn("openssl-dev=3.5.10-r0 libcrypto3=3.5.10-r0 libssl3=3.5.10-r0", updated)
+        for package in ("libcrypto3", "libssl3"):
+            self.assertIn(f"    {package}=3.5.10-r0 \\", updated.splitlines())
         self.assertIn("libxml2-dev=2.13.9-r2 libxml2=2.13.9-r2", updated)
         self.assertIn("    libxml2=2.13.9-r2 \\", updated.splitlines())
         self.assertIn("untouched=1.0", updated)
