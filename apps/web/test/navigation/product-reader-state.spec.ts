@@ -442,14 +442,18 @@ test("the AI-first pin keeps the home feed in place when the continuation appear
     const feed = page.getByRole("region", { name: "Материалы", exact: true });
     const link = card.getByRole("link", { name: "Продолжить обучение" });
     // Suspense может ещё держать готовую карточку скрытой рядом с временной.
-    // Уже сейчас в дереве доступности должна быть ровно одна карточка.
     const region = page.getByRole("region", {
       name: "Reader state paid",
       exact: true,
     });
     await expect(region).toBeVisible();
+    const renderedCards = await card.evaluateAll(
+      (nodes) =>
+        nodes.filter((node) => node.getClientRects().length > 0).length,
+    );
+    expect(renderedCards).toBe(1);
     await expect(feed).toBeVisible();
-    // Продолжение запрашивает только смонтированная карточка. Ответ пока удерживаем.
+    // Запрос AccountProductContinuation подтверждает монтирование карточки (#2594).
     await requested.promise;
     await expect(card).toBeVisible();
     await expect(link).toHaveCount(0);
