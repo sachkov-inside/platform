@@ -583,7 +583,8 @@ for (const direct of [false, true]) {
       const chapter = await openProgrammeChapter(page, "current");
       if (direct) {
         const id = await chapter.getAttribute("data-chapter-window");
-        if (!id) throw new Error("Missing current chapter");
+        if (id === null || id === "")
+          throw new Error("Missing current chapter");
         await page.goto(`/products/${slug}/programme#chapter-${id}`);
         await page.reload();
       }
