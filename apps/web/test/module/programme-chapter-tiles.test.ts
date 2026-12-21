@@ -1,4 +1,4 @@
-import { createElement, type ComponentProps, type ReactElement } from "react";
+import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -6,7 +6,6 @@ import { withNextNavigation } from "../support/next-navigation";
 
 import { chapterTileArt } from "@/_pages/library-discovery/model/chapter-tile-art";
 import { ProductJourney } from "@/_pages/library-discovery/ui/product-journey";
-import type { ProductJourneyControls } from "@/_pages/library-discovery/ui/product-journey-controls.client";
 import type { ProductChapter } from "@/features/library-discovery";
 import { productProgrammeHref } from "@/shared/routing/subscription-route";
 import { productJourneyCorpus } from "@/storybook/product-journey-corpus.fixtures";
@@ -93,38 +92,6 @@ describe("Programme chapter tiles", () => {
     const { html } = render(roadmapChapters, `at=${corpus.slugs[13] ?? ""}`);
     expect(tiles(html)).toEqual(["done", "writing", "planned"]);
     expect(html).not.toContain("data-chapter-window=");
-  });
-
-  it("numbers published and upcoming lessons within the selected chapter", () => {
-    const corpus = productJourneyCorpus();
-    const journey: ReactElement<ComponentProps<typeof ProductJourneyControls>> =
-      ProductJourney({
-        currentHref: productProgrammeHref("platform-inside"),
-        result: {
-          ...corpus,
-          items: corpus.items.slice(0, 15),
-          chapters: roadmapChapters,
-          reference: { ...corpus.reference, roadmapUpdatedOn: "2026-11-13" },
-        },
-      });
-    const writing = journey.props.parts
-      .flatMap((part) => (part.kind === "materials" ? part.runs : []))
-      .find((run) => run.chapter?.id === "writing");
-    expect(writing?.rows.map((row) => [row.slug, row.ordinal])).toEqual([
-      [corpus.items[13]?.slug, 1],
-      [corpus.items[14]?.slug, 2],
-    ]);
-    expect(writing?.chapter?.tile?.outcome).toBe("Пишем первые уроки.");
-    const html = renderToString(
-      createElement("ul", null, writing?.chapter?.upcoming),
-    );
-    const upcoming = [
-      ...html.matchAll(
-        /<li[^>]*data-roadmap-upcoming="([a-z]+)"[^>]*>(.*?)<\/li>/gu,
-      ),
-    ];
-    expect(upcoming.map((match) => match[1])).toEqual(["writing", "soon"]);
-    expect(upcoming[0]?.[2]).toContain(">3<");
   });
 
   it("derives the status of each chapter without a stored roadmap", () => {

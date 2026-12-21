@@ -549,40 +549,48 @@ test("Home displays the same Product learning state while its shared pin stays p
   }
 });
 
-test("continue from a chapter window returns to the overview after Back", async ({
-  page,
-  context,
-  request,
-  baseURL,
-}, info) => {
-  if (baseURL === undefined) throw new Error("Web origin required");
-  const slug = `reader-state-paid${info.project.name === "mobile-chromium" ? "-mobile" : ""}`;
-  await signIn(context, baseURL, slug);
-  await request.post(`${backend}/__product-reader-state?pin=${slug}`);
-  try {
-    await page.goto(`/products/${slug}/programme`);
-    const continueLink = (
-      await openProgrammeChapter(page, "current")
-    ).getByRole("link", { name: /^Продолжить: /u });
-    const href = await continueLink.getAttribute("href");
-    if (href === null) throw new Error("Continue action without a lesson");
-    const lesson = new URL(href, baseURL).pathname.split("/").at(-1) ?? "";
-    await continueLink.click();
-    await page.waitForURL(new RegExp(`/materials/${lesson}`, "u"));
-    // Back restores the programme overview.
-    await page.goBack();
-    await expect(page).toHaveURL(
-      new URL(`/products/${slug}/programme`, baseURL).href,
-    );
-    await expect(
-      page.getByRole("list", { name: "Главы", exact: true }),
-    ).toBeVisible();
-    await expect(programmeChapterWindow(page)).toHaveCount(0);
-  } finally {
-    await request.post(`${backend}/__product-reader-state`);
-  }
-});
-
+for (const direct of [false, true]) {
+  test(`continue from a chapter ${direct ? "link" : "tile"} returns to the overview after Back`, async ({
+    page,
+    context,
+    request,
+    baseURL,
+  }, info) => {
+    if (baseURL === undefined) throw new Error("Web origin required");
+    const slug = `reader-state-paid${info.project.name === "mobile-chromium" ? "-mobile" : ""}`;
+    await signIn(context, baseURL, slug);
+    await request.post(`${backend}/__product-reader-state?pin=${slug}`);
+    try {
+      await page.goto(`/products/${slug}/programme`);
+      const chapter = await openProgrammeChapter(page, "current");
+      if (direct) {
+        const id = await chapter.getAttribute("data-chapter-window");
+        if (!id) throw new Error("Missing current chapter");
+        await page.goto(`/products/${slug}/programme#chapter-${id}`);
+        await page.reload();
+      }
+      const continueLink = chapter.getByRole("link", {
+        name: /^Продолжить: /u,
+      });
+      const href = await continueLink.getAttribute("href");
+      if (href === null) throw new Error("Continue action without a lesson");
+      const lesson = new URL(href, baseURL).pathname.split("/").at(-1) ?? "";
+      await continueLink.click();
+      await page.waitForURL(new RegExp(`/materials/${lesson}`, "u"));
+      // Back restores the programme overview.
+      await page.goBack();
+      await expect(page).toHaveURL(
+        new URL(`/products/${slug}/programme`, baseURL).href,
+      );
+      await expect(
+        page.getByRole("list", { name: "Главы", exact: true }),
+      ).toBeVisible();
+      await expect(programmeChapterWindow(page)).toHaveCount(0);
+    } finally {
+      await request.post(`${backend}/__product-reader-state`);
+    }
+  });
+}
 for (const optional of ["all", "community"] as const) {
   for (const surface of ["Product", "Home", "Programme"] as const) {
     test(`held ${optional} optional responses do not block learning on ${surface}`, async ({

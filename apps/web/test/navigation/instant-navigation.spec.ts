@@ -744,6 +744,34 @@ test("программа ↔ урок: свой скелет на первом �
   );
 });
 
+test("прямая ссылка открывает главу с местной нумерацией, Назад из урока возвращает обзор", async ({
+  page,
+}) => {
+  await page.goto(`${programme}#chapter-44444444-4444-4444-8445-444444441111`);
+  const chapter = programmeChapterWindow(page);
+  await expect(chapter).toBeVisible();
+  await expect(
+    chapter.getByText("Следующие уроки.", { exact: true }),
+  ).toBeVisible();
+  await expect(chapter.locator("[data-route-material]")).toHaveCount(2);
+  for (const [index, slug] of [paidLesson, "navigation-lesson-4"].entries()) {
+    await expect(
+      chapter.locator(`[data-route-material="${slug}"]`),
+    ).toHaveAttribute("data-product-ordinal", String(index + 1));
+  }
+  await expect(
+    chapter.locator('[data-roadmap-upcoming="writing"]'),
+  ).toContainText("3В работе");
+  await expect(chapter.locator('[data-roadmap-upcoming="soon"]')).toContainText(
+    "4Новый урок",
+  );
+  await programmeLesson(page, paidLesson).click();
+  await page.waitForURL(`**/materials/${paidLesson}**`);
+  await page.goBack();
+  await expect(page).toHaveURL(programme);
+  await expect(chapter).toHaveCount(0);
+});
+
 test("продукт → программа → платный урок: у каждой страницы свой скелет", async ({
   page,
   shellPrefetched,

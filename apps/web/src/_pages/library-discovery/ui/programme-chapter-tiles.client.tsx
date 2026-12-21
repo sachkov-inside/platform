@@ -2,7 +2,12 @@
 
 import { ArrowLeft, ArrowRight, Check, X } from "lucide-react";
 import type { Route } from "next";
-import { useId, useRef, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 
 import type { ProductChapterRoadmapStatus } from "@/features/library-discovery";
 import {
@@ -47,6 +52,8 @@ export interface ChapterContinuation {
   readonly href: Route;
   readonly label: string;
   readonly title: string;
+  /** Clears a direct chapter link so Back from the reader shows the overview. */
+  readonly onFollow: (event: ReactMouseEvent) => void;
 }
 
 /**
@@ -183,7 +190,10 @@ export function ProgrammeChapterTiles({
                   data-chapter-continue
                   size="lg"
                 >
-                  <IntentPrefetchLink href={continuation.href}>
+                  <IntentPrefetchLink
+                    href={continuation.href}
+                    onClick={continuation.onFollow}
+                  >
                     <span>
                       {continuation.label}: {continuation.title}
                     </span>

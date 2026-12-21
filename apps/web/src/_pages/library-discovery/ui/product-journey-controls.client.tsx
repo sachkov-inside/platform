@@ -379,7 +379,8 @@ export function ProductJourneyControls({
    */
   function rememberReturn(event: ReactMouseEvent, returnHref: Route) {
     if (
-      tiledChapters !== null ||
+      (tiledChapters !== null &&
+        !window.location.hash.startsWith("#chapter-")) ||
       event.button !== 0 ||
       event.metaKey ||
       event.ctrlKey ||
@@ -393,7 +394,13 @@ export function ProductJourneyControls({
       window.location.pathname ===
       new URL(currentHref, window.location.origin).pathname
     )
-      window.history.replaceState(window.history.state, "", returnHref);
+      window.history.replaceState(
+        window.history.state,
+        "",
+        tiledChapters === null
+          ? returnHref
+          : window.location.pathname + window.location.search,
+      );
   }
 
   /** Уроки отрезка нумерованным списком: строки сервера, задания после уроков и объявленные уроки. */
@@ -547,6 +554,9 @@ export function ProductJourneyControls({
                             href: continuationRow.readerHref,
                             label: inlineContinuation.label,
                             title: continuationRow.title,
+                            onFollow: (event) => {
+                              rememberReturn(event, continuationRow.returnHref);
+                            },
                           }
                     }
                     // The chapter to start or continue in: a new reader sees it too.
