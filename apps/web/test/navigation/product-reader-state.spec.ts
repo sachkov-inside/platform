@@ -441,24 +441,42 @@ test("the AI-first pin keeps the home feed in place when the continuation appear
     const card = page.locator('[data-product-presentation="ai-first-process"]');
     const feed = page.getByRole("region", { name: "Материалы", exact: true });
     const link = card.getByRole("link", { name: "Продолжить обучение" });
-    await expect(card).toBeVisible();
+    // Suspense может ещё держать готовую карточку скрытой рядом с временной.
+    const region = page.getByRole("region", {
+      name: "Reader state paid",
+      exact: true,
+    });
+    await expect(region).toBeVisible();
+    const renderedCards = await card.evaluateAll(
+      (nodes) =>
+        nodes.filter((node) => node.getClientRects().length > 0).length,
+    );
+    expect(renderedCards).toBe(1);
     await expect(feed).toBeVisible();
+    // Запрос AccountProductContinuation подтверждает монтирование карточки (#2594).
     await requested.promise;
+    await expect(card).toBeVisible();
     await expect(link).toHaveCount(0);
     await page.evaluate(async () => {
       await document.fonts.ready;
     });
-    const positions = () =>
-      feed.evaluate((node) => {
-        const card = document.querySelector(
+    const positions = async () => {
+      await expect(region).toBeVisible();
+      return feed.evaluate((node) => {
+        const cards = document.querySelectorAll(
           '[data-product-presentation="ai-first-process"]',
         );
-        if (card === null) throw new Error("The AI-first pin is missing");
+        const card = cards[0];
+        if (cards.length !== 1 || card === undefined)
+          throw new Error(
+            `Expected one AI-first pin, found ${String(cards.length)}`,
+          );
         return {
           cardTop: card.getBoundingClientRect().top,
           feedTop: node.getBoundingClientRect().top,
         };
       });
+    };
     const before = await positions();
     progress.resolve(undefined);
     await expect(link).toBeVisible();
