@@ -52,7 +52,7 @@ export interface ChapterContinuation {
   readonly href: Route;
   readonly label: string;
   readonly title: string;
-  /** Records the lesson in the programme address, so Back from the reader returns to it. */
+  /** Clears a direct chapter link so Back from the reader shows the overview. */
   readonly onFollow: (event: ReactMouseEvent) => void;
 }
 

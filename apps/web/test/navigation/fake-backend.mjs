@@ -813,6 +813,15 @@ function route(method, url, entitled) {
             .map((lesson) => lesson.materialId),
           name: "Продолжение",
           summary: "Следующие уроки.",
+          ...(product.slug === productSlug
+            ? {
+                roadmapStatus: "writing",
+                upcomingLessons: [
+                  { title: "В работе", state: "writing" },
+                  { title: "Новый урок", state: "soon" },
+                ],
+              }
+            : {}),
         },
       ].filter((chapter) => chapter.materialIds.length > 0 && !linear),
       hasNext: false,
