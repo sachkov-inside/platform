@@ -101,8 +101,7 @@ expiry/rejoin сохраняет факты. Проверяются 390×844 и 
 PostgreSQL. Kinescope iframe SDK в локальном proof является double; это не credentialed provider proof.
 
 Root `pnpm check`, PostgreSQL integration, full-stack browser path, Standards/Spec review и current-head
-CI обязательны. Доказательства находятся в `docs/evidence/issue-332/` и в PR #365.
-Внешний вид принимают в локальном приложении. Слияние и развёртывание идут отдельно.
+CI обязательны. Доказательства находятся в [`docs/evidence/issue-332/`](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-332). Внешний вид принимают в локальном приложении. Слияние и развёртывание идут отдельно. См. PR #365.
 
 ## Авторский закреп на главной
 

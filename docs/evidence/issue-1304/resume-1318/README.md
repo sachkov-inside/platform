@@ -24,7 +24,7 @@ sizes are neither physical host growth nor a future build peak.
 ## Changed inputs and estimate
 
 Ordinary merge dependency:3917205c7d792f79d7f0a5bd6a319999221ce346. #1306 acquisition refs stay on
-ECR Public with their pinned versions/digests. [Its verified manifest evidence](../../issue-1306/official-image-manifests.json)
+ECR Public with their pinned versions/digests. [Its verified manifest evidence](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1306/official-image-manifests.json)
 records equal upstream content identities. The [input-change receipt](input-change-receipt.json)
 compares pinned refs and dependency source hashes with main391. Workspace versions/lockfile and
 dependency-stage package inputs did not change. Registry metadata resolution remains part of the future authorized build;

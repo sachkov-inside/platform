@@ -1,6 +1,6 @@
 # Delivery
 
-Rules for branches, worktrees, pull requests, blockers and handoff. `ship` owns merge and the
+Rules for branches, worktrees, pull requests, blockers and handoff. `deliver` owns merge and the
 owner-attention status ([ship](ship.md)); [human participation](human-review.md) owns the
 rules of owner participation and evidence.
 

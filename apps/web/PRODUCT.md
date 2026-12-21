@@ -72,8 +72,8 @@ web
 - Owner-taste constraints and accepted UI-laboratory direction:
   `docs/product/platform-v1-visual-brief.md`.
 - Application vocabulary: `GLOSSARY.md`.
-- Design prototypes stay on their `prototype/*` branches.
-- Accepted production evidence для Account и Account Profile: `docs/evidence/issue-189/README.md` с
+- Design prototypes stay on their `prototype/*` branches. No testimonials, customer logos, commercial benchmarks or other marketing proof may be invented.
+- Accepted production evidence для Account и Account Profile: [`docs/evidence/issue-189/README.md`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-189/README.md) с
   desktop и 390 × 844 mobile captures.
 
 ## Product Principles

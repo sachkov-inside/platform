@@ -394,7 +394,7 @@ anonymous verification as evidence, then rerun its finished publishing jobs afte
 change. Copy or identity failures need diagnosis; private visibility is not their assumed cause.
 Require successful anonymous index and every child-manifest comparison before any consumer change.
 The trusted-main [run38363266243](https://github.com/sachkov-inside/platform/actions/runs/38363266243)
-completed all three publishers successfully. The [retained identity receipt](../evidence/issue-1396/official-runtime-mirrors.json)
+completed all three publishers successfully. The [retained identity receipt](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1396/official-runtime-mirrors.json)
 records equal index bytes and all16/16/4 child manifests, including `linux/amd64` and `linux/arm64`.
 Consumers now use those exact public GHCR indexes with unchanged versions and digests. This changes
 acquisition inputs; running production processes change only through their separate release procedure.
@@ -408,7 +408,7 @@ boundary; the quota consumer and owner remain unknown. A later successful reques
 is not proof that the ECR quota cause was repaired.
 
 Both Telegram Dockerfile stages now read the same official index directly from Docker Hub.
-The [identity and failure receipt](../evidence/issue-1432/node-acquisition.json) records the
+The [identity and failure receipt](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1432/node-acquisition.json) records the
 unchanged index digest, matching current upstream/ECR index bytes, and hash-verified upstream
 child manifests. This removes ECR from this Dockerfile's base acquisition. Docker Hub remains
 subject to its own availability and anonymous limits; this is no general rate-limit guarantee.
@@ -425,7 +425,7 @@ one-second interval. The quota consumer and owner remain unknown. Increasing thi
 not establish or repair the documented anonymous monthly data limit.
 
 The production smoke now selects the official Docker Hub Caddy index directly. The
-[identity and failure receipt](../evidence/issue-1390/caddy-acquisition.json) records equal upstream/ECR
+[identity and failure receipt](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1390/caddy-acquisition.json) records equal upstream/ECR
 index bytes, the unchanged digest and hash-verified `linux/amd64` and `linux/arm64` child manifests.
 A local anonymous upstream pull succeeded with existing exact-content layers retained; this is not
 a cold hosted-download or runtime proof. Docker Hub remains subject to its own availability and
@@ -446,7 +446,7 @@ Integration serial enables
 missing-image or cleanup error. These acquisition paths do not retry a failed pull.
 
 Docker publishes this namespace directly ([official announcement](https://www.docker.com/blog/news-from-aws-reinvent-docker-official-images-on-amazon-ecr-public/)).
-The [#1306 metadata evidence](../evidence/issue-1306/official-image-manifests.json) records identical
+The [#1306 metadata evidence](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1306/official-image-manifests.json) records identical
 upstream/ECR index digests and verified `linux/amd64` and `linux/arm64` child manifests.
 Metadata inspection proves availability and identity, not successful execution. Required CI jobs
 still prove service startup, BuildKit builds, Testcontainers and SQL execution.
@@ -748,7 +748,7 @@ budgets. Load samples help investigate its cause, but do not prove it.
 Budgets and retries follow [flaky tests](../agents/testing.md#flaky-tests). For a branch failure,
 open or reopen a Platform issue when diagnosis finds a defect.
 
-The [#589 evidence](../evidence/issue-589/README.md) records measured CI cost, the mechanism choice
+The [#589 evidence](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-589/README.md) records measured CI cost, the mechanism choice
 and the inventory of probes outside the pull-request gate.
 
 ## Manual flake investigation

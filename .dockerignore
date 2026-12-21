@@ -1,6 +1,7 @@
 .git
 .github
 .env
+.evidence
 .identity-proof
 .reports
 apps/backend/src/infrastructure/prisma/generated

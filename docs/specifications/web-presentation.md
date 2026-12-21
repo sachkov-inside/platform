@@ -9,8 +9,8 @@ issues and evidence keep the history.
 - Build site animation as a page-local CSS component using platform tokens and `lucide-react`.
   The static cover stops the same component's loop. Support `prefers-reduced-motion`; change scenes
   without morphing objects. Embedded video is not a site asset. Owner decisions and rationale:
-  [#614](../evidence/issue-614/ai-first-animation/README.md).
-  The owner-approved [#808 exception](../evidence/issue-808/animation/README.md) uses a
+  [#614](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-614/ai-first-animation/README.md).
+  The owner-approved [#808 exception](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-808/animation/README.md) uses a
   pure time-driven canvas, a dark card moving between episode states, no pause button and the final
   frame under reduced motion. Its course page and Home card use duotone Phosphor geometry from
   `apps/web/src/features/ai-engineering-course/ui/course-icons.tsx` instead of `lucide-react`.

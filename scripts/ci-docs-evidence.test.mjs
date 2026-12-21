@@ -604,12 +604,12 @@ test("tracked snapshot executes real documentation checks and rejects an unappro
       GITHUB_SHA: head,
     };
     // A generated instruction file must not contaminate the tracked snapshot.
-    await writeFile(join(root, "CLAUDE.md"), "Untracked generated file.\n");
+    await writeFile(join(root, "WORKFLOW.md"), "Untracked generated file.\n");
     const receipt = await runDocsCI({ root, env, output });
     assert.equal(receipt.mode, "executed");
     assert.equal(receipt.context?.sourceSha, head);
     assert.equal(receipt.context?.trustedProducer, true);
-    await rm(join(root, "CLAUDE.md"));
+    await rm(join(root, "WORKFLOW.md"));
     git(["checkout", "-q", "--detach", approved]);
     await writeFile(
       join(root, ".ci-fixture-producer"),

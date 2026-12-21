@@ -523,7 +523,7 @@ const programmeReturned = (page: Page, slug: string) => async () => {
 
 /**
  * Замеры и снимки — свидетельства задачи #670. Обычный прогон кладёт их в артефакты;
- * `UPDATE_EVIDENCE=issue-670` — в `docs/evidence/issue-670`. Стадия «до» — тот же набор на коде без
+ * `UPDATE_EVIDENCE=issue-670` — в `.evidence/issue-670`. Стадия «до» — тот же набор на коде без
  * изменений: каталог `test/navigation` и `playwright.navigation.config.ts` копируются во временный
  * worktree на `main`, где набор запускается с `NAVIGATION_EVIDENCE_STAGE=before`; его утверждения
  * там падают, а замеры, записанные до них, остаются.

@@ -55,7 +55,7 @@ Platform сохраняет действующий процесс exporter/previ
 - [Brief Platform](docs/product/platform-mvp-brief.md) определяет объём приложения.
 - [GLOSSARY](GLOSSARY.md) владеет общими и прикладными терминами.
 - [Юридический комплект](docs/legal/README.md) владеет редакциями и статусами юридических текстов.
-- [Карта учёта 97 исходных файлов](docs/migrations/958-shared-documents.md) даёт исходные commits и соответствия.
+- [Карта учёта 97 исходных файлов](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/migrations/958-shared-documents.md) даёт исходные commits и соответствия.
 
 [Brief Telegram](apps/telegram/docs/product/telegram-application-brief.md), ADR и runbooks теперь доступны внутри приложения.
 Процесс разработки sachkov.dev принадлежит корневым `AGENTS.md`, `docs/agents/` и `.agents/skills`; копии в Telegram удалены.

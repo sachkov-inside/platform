@@ -628,8 +628,9 @@ export function compareInventory(
     if (
       isEffectBoundary(row) &&
       ((row.reason ?? "") === "" ||
-        ((row.status === "retired-proof" ? row.authority : row.test) ?? "") ===
-          "")
+        (row.status === "retired-proof"
+          ? !row.authority || !row.relatedTest
+          : !row.test))
     )
       throw new Error(
         "Approved boundary requires a reason and evidence " + row.id,
@@ -730,9 +731,8 @@ if (
   for (const row of rows) {
     if (!isEffectBoundary(row)) continue;
     const primaryProof =
-      row.status === "retired-proof" ? row.relatedTest : (row.test ?? "");
-    const paths = primaryProof === undefined ? [] : [primaryProof];
-    for (const test of [...paths, ...(row.additionalTests ?? [])]) {
+      row.status === "retired-proof" ? row.relatedTest : row.test;
+    for (const test of [primaryProof ?? "", ...(row.additionalTests ?? [])]) {
       const target = resolve(root, test);
       if (
         !test.startsWith("apps/web/") ||

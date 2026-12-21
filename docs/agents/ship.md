@@ -1,6 +1,6 @@
 # Ship
 
-Platform facts for the `ship` skill: the merge, the owner-attention status and what it permits.
+Platform facts for the `deliver` skill: the merge, the owner-attention status and what it permits.
 [Human participation](human-review.md) owns the rules of evidence; [owner attention](owner-attention.md)
 owns the conditions of the status.
 
@@ -43,6 +43,15 @@ must approve this PR's result; a task assignment or approval of the rule change 
 The status is a rule, not a GitHub lock: agents work under the owner's GitHub account, so the
 comment's GitHub author cannot distinguish his words from an agent's.
 
+### Pipeline approval
+
+For a task explicitly started with `run-pipeline`, keep the PR a draft from its creation and
+include `<!-- run-pipeline: owner approval required -->` on a separate line in its body on every update.
+Every worker and anyone resuming the marked PR follows this rule, including after
+«Внимание не требуется». Return the classified draft and its verified head to the owner.
+Only the owner's explicit approval of that result recorded in the PR permits marking it
+ready and entering the merge queue. A change to the task diff requires fresh approval.
+
 ### What merged without the owner
 
 Label the PR with its status: `attention:none`, `attention:decision` or `attention:required`. The
@@ -52,7 +61,7 @@ owner sees what merged without him in
 ### Measurement
 
 The conditions change by numbers. A monthly repeat of the measurement in
-[the delivery baseline](../research/issue-2186-delivery-baseline-and-review-experiment.md) reports
+[the delivery baseline](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/research/issue-2186-delivery-baseline-and-review-experiment.md) reports
 fixes after a merge, PRs whose status called the owner yet merged without his «да», and the
 classifier's result on harmful and harmless edits like those of that report's part B. The owner
 assigns each repeat as its own task.

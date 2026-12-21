@@ -108,23 +108,23 @@ TTL: немедленное удаление второго входа обор�
 
 ## Результаты и ограничения
 
-[40 внешних запросов](../evidence/issue-1575/aeza-globalping-2026-10-19.json): сайт и OIDC
+[40 внешних запросов](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/aeza-globalping-2026-10-19.json): сайт и OIDC
 через Aeza дали 200 с валидным TLS из RU, DE, FI, NL, US, KZ, TR, GB, FR, включая AS9009.
 Это выборка доступных сетей Globalping, не проверка конкретных VPN жаловавшихся людей.
-[Негативные пробы](../evidence/issue-1575/origin-proxy-negative-2026-10-19.jsonl) проверяют
+[Негативные пробы](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/origin-proxy-negative-2026-10-19.jsonl) проверяют
 private/loopback/mapped адреса; детали локального опыта — в
-[сводке](../evidence/issue-1575/transport-summary-2026-10-19.json).
+[сводке](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/transport-summary-2026-10-19.json).
 
 Caddy сохраняет HTTP/3 для прямого входа. Aeza передаёт только TCP, но сквозной ответ пока
 рекламирует `Alt-Svc: h3`. Проверены первая и повторная загрузка в Chrome по HTTP/2 и переход на страницу Logto;
-дополнительно [curl_cffi](../evidence/issue-1575/quic-fallback-2026-10-19.json) получил H3 напрямую,
+дополнительно [curl_cffi](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/quic-fallback-2026-10-19.json) получил H3 напрямую,
 таймаут H3-only на Aeza и успешный fallback на H2 за 1.325 с.
-[Chrome с сохранённым Alt-Svc](../evidence/issue-1575/chrome-quic-fallback-2026-10-19.json)
+[Chrome с сохранённым Alt-Svc](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/chrome-quic-fallback-2026-10-19.json)
 отправил QUIC-пакеты для сайта и загрузил страницу по H2 за 665 мс. Это проверка двух клиентов,
 не всех VPN и браузеров. Перед массовым переключением нужны пробы пользователей.
 На первом этапе 19 октября полный вход владельца, платёж и принудительный выпуск нового ACME-сертификата не выполнялись.
 20 октября владелец подтвердил полный вход через текущий VPN после переключения DNS; платёж и принудительный выпуск не проверялись.
-[Синтетический HTTP-01 token](../evidence/issue-1575/acme-http-relay-2026-10-19.json)
+[Синтетический HTTP-01 token](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/acme-http-relay-2026-10-19.json)
 успешно прошёл через Aeza к origin для всех четырёх имён; диагностический маршрут удалён.
 
 ## Следующий этап: GeoDNS
@@ -142,9 +142,9 @@ NS сменить в этой панели нельзя; [RDAP](https://rdap.org
 «Клиент» ([инструкция Timeweb](https://timeweb.cloud/docs/domains/dostup-v-panel-upravleniya-registratora)).
 Доступ к регистратору и выбор GeoDNS-провайдера пока не получены. Для текущего общего входа
 менять NS или входить в PDR не требовалось: существующие A-записи изменены в Timeweb Cloud.
-[15 пользовательских записей](../evidence/issue-1575/timeweb-user-records-before.zone) выгружены
+[15 пользовательских записей](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/timeweb-user-records-before.zone) выгружены
 с авторитетного NS через origin. Обычные DNS-запросы Mac в текущем VPN дали ложные пустые MX/TXT;
-[аудит](../evidence/issue-1575/dns-before-2026-10-19.json) выполнен через SSH и DoH вместо них.
+[аудит](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/dns-before-2026-10-19.json) выполнен через SSH и DoH вместо них.
 20 октября владелец подтвердил текущий отказ и назначил его устранение, включая авторизацию.
 В рамках обратимого опыта четыре A-записи переведены на общий вход Aeza. Это не утверждение
 постоянной архитектуры вместо GeoDNS и не завершение всей матрицы пользовательских проверок.
@@ -172,27 +172,27 @@ NS сменить в этой панели нельзя; [RDAP](https://rdap.org
 | inside.sachkov.dev | 91715517 | 201.24.126.23 | 185.125.101.90 |
 | www.sachkov.dev | 94210777 | 201.24.126.23 | 185.125.101.90 |
 
-[Полная зона после изменения](../evidence/issue-1575/dns-after-2026-10-20.json)
+[Полная зона после изменения](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/dns-after-2026-10-20.json)
 сравнена с исходной: остальные 11 пользовательских записей сохранены. NS не менялись.
 Запросы к авторитетным NS выполнять с `+norecurse`, при расхождении проверять TCP и DoH:
 в период публикации ответы разных NS и кэшей расходились. TTL относится к кэшу resolver,
 а не гарантированному сроку публикации записи самим провайдером.
 
-[16 внешних запросов после сохранения DNS](../evidence/issue-1575/dns-globalping-2026-10-20.json)
+[16 внешних запросов после сохранения DNS](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/dns-globalping-2026-10-20.json)
 дали HTTP200 и валидный TLS; часть использовала старый адрес из кэша. Эти пробы показывают
 сохранение обоих входов во время перехода и не заменяют проверку проблемного VPN.
-[Протокол переключения](../evidence/issue-1575/dns-cutover-2026-10-20.json) содержит фактическую
+[Протокол переключения](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/dns-cutover-2026-10-20.json) содержит фактическую
 границу проверки. Все четыре NS подтверждены для четырёх имён по IPv4 и IPv6: 31 из 32 проб
 ответили сразу, один timeout NS4 успешно перепроверен отдельно
-([полный результат](../evidence/issue-1575/dns-authoritative-final-2026-10-20.json)).
+([полный результат](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/dns-authoritative-final-2026-10-20.json)).
 
-После завершения основной части перехода [12 запросов с Mac](../evidence/issue-1575/owner-vpn-final-2026-10-20.json)
+После завершения основной части перехода [12 запросов с Mac](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/owner-vpn-final-2026-10-20.json)
 дали ожидаемые статусы; сайт и auth обращались к Aeza, www ещё использовал старый IP из кэша.
-[Три браузерных перехода](../evidence/issue-1575/owner-vpn-browser-2026-10-20.json)
+[Три браузерных перехода](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/owner-vpn-browser-2026-10-20.json)
 «сайт → Войти → форма» через обычный VPN заняли 1317, 887 и 664 мс. Владелец самостоятельно
 подтвердил полный вход и сообщил о более долгой первой загрузке формы. Причина каждой
 первоначальной задержки не установлена: DNS-кэши и маршруты VPN в период перехода могли
-различаться. [Переходные пробы](../evidence/issue-1575/owner-vpn-transition-2026-10-20.json)
+различаться. [Переходные пробы](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-1575/owner-vpn-transition-2026-10-20.json)
 содержат и успешные ответы, и timeout; их нельзя выдавать за стабильный успешный прогон.
 Для этих конечных проверок SSH proxy, подмена resolver и изменения VPN не использовались.
 

@@ -24,8 +24,8 @@ Platform хранит код Membership и Telegram, общие продукто
 ## Переход и обратимость
 
 Документы перенесены в #958, история Telegram и CI в #959; проверки выпуска, отката и архивации
-учтены в карте репозиториев. [Provenance документов](../migrations/958-shared-documents.md) и
-[provenance импорта](../migrations/959-telegram-import.md) сохраняют исходные commits и соответствия.
+учтены в карте репозиториев. [Provenance документов](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/migrations/958-shared-documents.md) и
+[provenance импорта](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/migrations/959-telegram-import.md) сохраняют исходные commits и соответствия.
 Исторические Releases и ссылки на закрытые задачи остаются источниками прошлого состояния.
 
 Исключение настроек merge и linear history разрешалось только для PR полного импорта истории.

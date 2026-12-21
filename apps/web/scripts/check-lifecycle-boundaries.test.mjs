@@ -462,12 +462,17 @@ test("a retired proof pins the former approval without accepting a changed hook"
     status: "retired-proof",
     reason: "Cancels an obsolete search delay",
     authority: "The previous fixture covered cancellation on unmount.",
+    relatedTest: "search.test.tsx",
   };
   assert.deepEqual(compareInventory(result, [retained], "final"), []);
-  assert.throws(
-    () => compareInventory(result, [{ ...retained, authority: "" }], "final"),
-    /reason and evidence/,
-  );
+  for (const incomplete of [
+    { ...retained, authority: "" },
+    { ...retained, relatedTest: "" },
+  ])
+    assert.throws(
+      () => compareInventory(result, [incomplete], "final"),
+      /reason and evidence/,
+    );
   assert.deepEqual(
     compareInventory(
       inspectSource(path, source.replace("[query]", "[]")),

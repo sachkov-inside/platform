@@ -20,7 +20,7 @@ Mode: Persuade. Руководство продаёт инженерный по�
 Руководство с авторским сопровождением названо на первом экране; ниже раскрыты закрытое сообщество,
 вопросы, видеоразборы и обновления. Бонусы обозначены как добавляемые по мере подготовки.
 
-AiFirstProcessArtwork переносит принятый прототип из docs/evidence/issue-614/ai-first-animation.
+AiFirstProcessArtwork переносит принятый прототип из [материалов #614](https://github.com/sachkov-inside/platform/tree/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-614/ai-first-animation).
 Пять сцен: контекст → harness → архитектура → проверка → релиз. По уточнению владельца
 темп замедлен в 1,25 раза: полный цикл 24,25 секунды, затем повтор с первой сцены.
 Без морфинга и пользовательской паузы. За пределами экрана и в скрытой вкладке часы
@@ -70,8 +70,8 @@ AiFirstProcessArtwork переносит принятый прототип из 
 Исправление 14.09.2026: пример проверки использует ранний выход для пустого пользователя;
 зелёные статусы следуют после исправления. В мобильном слоте подписи и код адаптируются
 отдельно, проверки стоят над кодом, skills/MCP и строки эксплуатации остаются видимыми.
-Сюжет и длительность цикла прежние. Evidence: `docs/evidence/issue-614/animation-fix/README.md`.
+Сюжет и длительность цикла прежние. Evidence: [`docs/evidence/issue-614/animation-fix/README.md`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-614/animation-fix/README.md).
 
 По замечанию владельца о резкой смене сцен: переходы перекрываются на 800 ms реального времени,
 с явным начальным opacity уходящей сцены, без сильного уменьшения и размытия. Порядок сцен
-и цикл сохранены. Evidence: `docs/evidence/issue-614/animation-transitions/README.md`.
+и цикл сохранены. Evidence: [`docs/evidence/issue-614/animation-transitions/README.md`](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-614/animation-transitions/README.md).

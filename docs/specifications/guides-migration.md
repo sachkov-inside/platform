@@ -74,7 +74,7 @@ MCP предлагает `product_load_composition` и `product_save_composition
 ## Engineering Content
 
 Первый проход сохранил три редакционных комплекта 1:1, Material IDs, источники, таймкоды,
-статусы проверки и медиа. Доказательства этого прохода остаются в [evidence](../evidence/issue-448/README.md).
+статусы проверки и медиа. Доказательства этого прохода остаются в [evidence](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-448/README.md).
 
 Позднее владелец отдельно одобрил перенос авторской базы в `products/`, главы и включение внешних
 сервисов в инфраструктурное руководство. Это изменение редакционного состава после миграции,
@@ -89,7 +89,7 @@ MCP предлагает `product_load_composition` и `product_save_composition
 
 Приёмка использует локальный inventory, сохранность исходных редакционных комплектов, тесты и UI evidence.
 Ранее снятый read-only snapshot тестовых production-записей оставлен только как история
-в [evidence](../evidence/issue-448/README.md); он не задаёт обязательств production-миграции.
+в [evidence](https://github.com/sachkov-inside/platform/blob/6d7396ec6ff17446d2c73c936eb6b8117dd89d60/docs/evidence/issue-448/README.md); он не задаёт обязательств production-миграции.
 
 PR #427 владеет закрепом и отдельным редактором; #360/#363 — историей PersonalHome.
 Владелец одобрил порядок: сначала merge #459 с переходом к руководствам, затем адаптация

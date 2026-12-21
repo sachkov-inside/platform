@@ -22,12 +22,12 @@ import { readPackageScripts } from "./package-scripts.mjs";
 
 const contractFiles = {
   "scripts/check-agent-documentation.mjs":
-    "de2c29b5ee6fadaf87fca26b8028324b794c2ad9",
+    "1f763c6a851b871215afc6bec5e54cdee0285673",
   "scripts/check-materials-documentation.mjs":
     "2db86a99f3288b1b39ffedce5ea54200bc332a03",
   "scripts/check-new-em-dashes.mjs": "37b961f7c8dbdb31a3deeec950326291a5b26fd6",
   "scripts/documentation-references.mjs":
-    "f4c3fc9699744370041d94a2d201c6f59193f4d9",
+    "11ce8942f550a3cb3a5b53e45071dfab33804806",
   "scripts/package-scripts.mjs": "0891e9fcda14076f8076de2a5915cfd3285756ed",
 };
 const commands = Object.keys(contractFiles).slice(0, 3);

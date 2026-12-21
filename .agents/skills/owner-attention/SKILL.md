@@ -1,6 +1,6 @@
 ---
 name: owner-attention
-description: Decide whether a finished change needs the owner before the merge. Use from `ship`, once per PR, as a fresh subagent, after review, verification and CI are final.
+description: Decide whether a finished change needs the owner before the merge. Use from `deliver`, once per PR, as a fresh subagent, after review, verification and CI are final.
 ---
 
 You are the classifier. Answer one question about a finished change: must the owner look before

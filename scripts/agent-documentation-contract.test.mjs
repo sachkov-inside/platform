@@ -1,4 +1,5 @@
 // @ts-check
+import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   mkdirSync,
@@ -21,6 +22,7 @@ import {
   checkStandardsReviewRouting,
   collectReferenceDocuments,
   extractLocalMarkdownTargets,
+  isRetiredInstructionPath,
 } from "./check-agent-documentation.mjs";
 import { checkMaterialsDocumentation } from "./check-materials-documentation.mjs";
 import {
@@ -42,11 +44,26 @@ describe("agent documentation contract", () => {
     const markdown = [
       "[local](../GLOSSARY.md#material)",
       "[external](https://example.com/reference)",
+      "`![example](./file.png)`",
       "[anchor](#completion)",
       "[route](/materials/example)",
     ].join("\n");
 
     assert.deepEqual(extractLocalMarkdownTargets(markdown), ["../GLOSSARY.md"]);
+  });
+
+  it("preserves links between escaped backticks and skips multiline code spans", () => {
+    const markdown = [
+      "\\`[real](a.md)\\`",
+      "``code ` across",
+      "[example](missing.png) lines`` [real](b.md)",
+      "[`label`](c.md)",
+    ].join("\n");
+    assert.deepEqual(extractLocalMarkdownTargets(markdown), [
+      "a.md",
+      "b.md",
+      "c.md",
+    ]);
   });
 
   it("covers agent documents, README, REPOSITORIES and runbooks", () => {
@@ -416,20 +433,20 @@ describe("harness routing contract", () => {
     const root = linkedRepository("harness-routing-", ["AGENTS.md"]);
     const skills = join(root, ".agents/skills");
     try {
-      rmSync(join(skills, "ship"));
+      rmSync(join(skills, "deliver"));
       assert.deepEqual(checkHarnessRouting(root), [
-        ".agents/skills/ship/SKILL.md: implementation route skill is missing",
+        ".agents/skills/deliver/SKILL.md: implementation route skill is missing",
       ]);
-      mkdirSync(join(skills, "ship"));
+      mkdirSync(join(skills, "deliver"));
       writeFileSync(
-        join(skills, "ship/SKILL.md"),
+        join(skills, "deliver/SKILL.md"),
         "[Zones](references/zones.md)\n",
       );
       assert.deepEqual(checkHarnessRouting(root), [
-        ".agents/skills/ship/SKILL.md: local pointer does not resolve: references/zones.md",
+        ".agents/skills/deliver/SKILL.md: local pointer does not resolve: references/zones.md",
       ]);
-      mkdirSync(join(skills, "ship/references"));
-      writeFileSync(join(skills, "ship/references/zones.md"), "Zones\n");
+      mkdirSync(join(skills, "deliver/references"));
+      writeFileSync(join(skills, "deliver/references/zones.md"), "Zones\n");
       assert.deepEqual(checkHarnessRouting(root), []);
       for (const retired of ["classify-change", "orchestrate"]) {
         mkdirSync(join(skills, retired));
@@ -479,7 +496,45 @@ describe("harness routing contract", () => {
 });
 
 describe("AGENTS-owned harness configuration", () => {
-  it("rejects ambiguous session modes, a retired WORKFLOW.md and legacy instruction files", () => {
+  it("recognizes retired instruction filenames at any depth regardless of case", () => {
+    for (const path of [
+      "CLAUDE.md",
+      ".claude/claude.md",
+      "apps/test/fixtures/Claude.MD",
+      "docs/history/claude.md",
+    ])
+      assert.equal(isRetiredInstructionPath(path), true);
+    for (const path of [
+      "AGENTS.md",
+      "docs/about-claude.md",
+      ".claude/rules/platform.md",
+    ])
+      assert.equal(isRetiredInstructionPath(path), false);
+  });
+  it("rejects a tracked legacy instruction even under a build directory", () => {
+    const root = mkdtempSync(join(tmpdir(), "harness-index-"));
+    try {
+      execFileSync("git", ["init", "-q", root]);
+      writeFileSync(join(root, "AGENTS.md"), "Session mode: main\n");
+      const hash = execFileSync("git", ["hash-object", "-w", "--stdin"], {
+        cwd: root,
+        input: "",
+        encoding: "utf8",
+      }).trim();
+      const path = "dist/nested/Claude.MD";
+      execFileSync(
+        "git",
+        ["update-index", "--add", "--cacheinfo", `100644,${hash},${path}`],
+        { cwd: root },
+      );
+      assert.deepEqual(checkHarnessConfiguration(root), [
+        `${path}: project instructions belong in AGENTS.md`,
+      ]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+  it("rejects ambiguous session modes and a retired WORKFLOW.md", () => {
     const root = mkdtempSync(join(tmpdir(), "harness-config-"));
     try {
       writeFileSync(
@@ -513,32 +568,6 @@ describe("AGENTS-owned harness configuration", () => {
         "apps/web/AGENTS.md: the root AGENTS.md owns the session mode",
       ]);
       rmSync(join(root, "apps/web/AGENTS.md"));
-
-      writeFileSync(join(root, "CLAUDE.md"), "@AGENTS.md\n");
-      assert.ok(
-        checkHarnessConfiguration(root).some((failure) =>
-          failure.includes("CLAUDE.md"),
-        ),
-      );
-      rmSync(join(root, "CLAUDE.md"));
-      writeFileSync(join(root, "apps/web/CLAUDE.md"), "@AGENTS.md\n");
-      assert.ok(
-        checkHarnessConfiguration(root).some((failure) =>
-          failure.includes("apps/web/CLAUDE.md"),
-        ),
-      );
-      rmSync(join(root, "apps/web/CLAUDE.md"));
-      mkdirSync(join(root, "apps/web/test/fixtures"), { recursive: true });
-      writeFileSync(
-        join(root, "apps/web/test/fixtures/CLAUDE.md"),
-        "Imported fixture\n",
-      );
-      mkdirSync(join(root, "docs/history"), { recursive: true });
-      writeFileSync(
-        join(root, "docs/history/CLAUDE.md"),
-        "Historical instructions\n",
-      );
-      assert.deepEqual(checkHarnessConfiguration(root), []);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
