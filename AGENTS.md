@@ -25,10 +25,7 @@ commit/review order and the no-ticket acceptance record. [PIPELINE.md](.agents/s
 - Branches, worktrees, pull requests, blockers and handoff: [delivery](docs/agents/delivery.md).
 - Human participation (key scenarios of a specification, consequence triggers, verification,
   evidence): [rules](docs/agents/human-review.md).
-- Merge and the owner-attention status that permits it: [ship](docs/agents/ship.md).
-  PR body: [pr](docs/agents/pr.md).
-- Release, deployment, rollback or a write on the production server: take the
-  [production lock](docs/agents/production-lock.md) first.
+- PR body: [pr](docs/agents/pr.md).
 - Several sessions or workers: [coordinated execution](docs/agents/coordinated-execution.md).
 - Issues, specifications, sub-issues, blocking or Wayfinder: [issue tracker](docs/agents/issue-tracker.md).
   Readiness labels: [triage labels](docs/agents/triage-labels.md).
@@ -61,12 +58,8 @@ commit/review order and the no-ticket acceptance record. [PIPELINE.md](.agents/s
 
 ## Owner gates
 
-[Owner attention](docs/agents/owner-attention.md#only-on-the-owners-command) lists what runs only
-on the owner's command. Publishing, paid actions and external messages need the owner's permission.
-A merge needs the status «Внимание не требуется» or the owner's «да» in the PR
-([ship](docs/agents/ship.md#owner-attention)). Standing or task-specific permission covers its stated scope until withdrawn;
-follow it without asking again. A resumed session keeps the existing permission for its assigned work.
-Waiting for an answer is never consent.
+For owner decisions, publishing, paid actions, external messages, merge, release, deployment,
+rollback or production writes, follow [project permissions](docs/agents/project-settings.md#permissions).
 
 ## Human-facing text
 
